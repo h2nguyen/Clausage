@@ -50,7 +50,7 @@ This tool is for **informational and planning purposes only**. All calculations 
 
 Open `clausage.html` in any modern browser — or visit the hosted version:
 
-👉 **[Live Demo](https://your-github-username.github.io/clausage/)**
+👉 **[Live Demo](https://h2nguyen.github.io/Clausage/www/index.html)**
 
 ## Local Development
 
