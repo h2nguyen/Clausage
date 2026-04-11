@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clausage — Plan · Model · Budget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f0;--card:#fff;--raised:#fafaf7;--hover:#f0f0eb;--input:#f7f7f4;
+  --border:#ddd9d0;--bfocus:#c5c0b6;
+  --text:#1a1917;--muted:#6b6860;--dim:#9a9590;
+  --accent:#b45309;--accentL:#d97706;--accentD:rgba(180,83,9,.08);--accentB:rgba(180,83,9,.2);
+  --red:#dc2626;--redD:rgba(220,38,38,.06);--redB:rgba(220,38,38,.15);
+  --green:#16a34a;--greenD:rgba(22,163,74,.06);--greenB:rgba(22,163,74,.15);
+  --yellow:#a16207;--yellowD:rgba(161,98,7,.06);--yellowB:rgba(161,98,7,.15);
+  --mono:'JetBrains Mono','SF Mono',monospace;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --r:8px;--sh:0 1px 3px rgba(0,0,0,.04);
+  --sidebar-w:310px;
+}
+html{font-size:clamp(14px, 1.1vw + 10px, 18px)}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ═══ LAYOUT ═══ */
+.app{display:flex;min-height:100vh}
+.main{flex:1;min-width:0;padding:24px 28px 60px;margin-right:var(--sidebar-w);transition:margin-right .3s ease}
+.main.full{margin-right:0}
+.sidebar{position:fixed;top:0;right:0;width:var(--sidebar-w);height:100vh;background:var(--card);border-left:1px solid var(--border);overflow-y:auto;z-index:100;padding:20px 16px;transition:transform .3s ease;box-shadow:-4px 0 20px rgba(0,0,0,.04)}
+.sidebar.closed{transform:translateX(100%)}
+
+/* Toggle button: position adjusts when sidebar is open */
+.sidebar-toggle{position:fixed;top:16px;right:calc(var(--sidebar-w) + 16px);z-index:101;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);font-size:1.1rem;transition:all .3s}
+.sidebar-toggle:hover{background:var(--hover);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.sidebar-toggle.active{right:16px}
+
+/* ═══ HEADER ═══ */
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:8px;padding-bottom:16px;border-bottom:2px solid var(--border);padding-right:50px}
+.hdr h1{font-family:var(--mono);font-size:1.35rem;font-weight:800;letter-spacing:-.03em;color:var(--accent)}
+.hdr .sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+@media(min-width:1200px){.hdr{padding-right:0}}
+
+.intro{font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.intro strong{color:var(--text)}
+
+/* ═══ BADGE & SELECT ═══ */
+.badge{font-family:var(--mono);font-size:.66rem;font-weight:600;background:var(--accentD);color:var(--accent);padding:4px 11px;border-radius:16px;border:1px solid var(--accentB);white-space:nowrap}
+.badge-select{font-family:var(--mono);font-size:.62rem;font-weight:700;background:var(--accentD);color:var(--accent);border:1px solid var(--accentB);border-radius:16px;padding:5px 14px;white-space:nowrap;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23856d47'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+
+/* ═══ SIDEBAR CONTROLS ═══ */
+.sb-section{margin-bottom:18px}
+.sb-title{font-family:var(--mono);font-size:.52rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.sb-card{background:var(--raised);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.sb-card label{font-family:var(--mono);font-size:.5rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.sb-info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--border);color:var(--dim);font-size:.48rem;font-weight:700;font-family:var(--sans);font-style:normal;cursor:help;position:relative;flex-shrink:0;line-height:1;padding:0;text-indent:0}
+.sb-info .tip-text{visibility:hidden;opacity:0;position:absolute;bottom:calc(100% + 6px);right:0;background:var(--text);color:var(--bg);font-family:var(--sans);font-size:.6rem;font-weight:400;line-height:1.45;padding:7px 9px;border-radius:6px;width:220px;white-space:normal;text-transform:none;letter-spacing:normal;z-index:200;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:opacity .15s,visibility .15s}
+.sb-info .tip-text::after{content:'';position:absolute;top:100%;right:4px;border:5px solid transparent;border-top-color:var(--text)}
+.sb-info:hover .tip-text{visibility:visible;opacity:1}
+.sb-plan-select{width:100%;font-family:var(--mono);font-size:.7rem;font-weight:700;background:var(--accentD);color:var(--accent);border:1px solid var(--accentB);border-radius:var(--r);padding:8px 12px;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23856d47'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.sb-model-select{width:100%;font-family:var(--mono);font-size:.62rem;font-weight:600;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--card);color:var(--accent);outline:none;cursor:pointer}
+.sb-cr{display:flex;align-items:center;gap:6px}
+.sb-cr input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;background:var(--border);border-radius:2px;outline:none}
+.sb-cr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accentL);cursor:pointer;border:2px solid var(--card);box-shadow:0 0 0 1px var(--accentB)}
+.sb-cr input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accentL);cursor:pointer;border:2px solid var(--card)}
+.sb-cv{font-family:var(--mono);font-weight:800;font-size:.85rem;min-width:28px;text-align:right;color:var(--accent)}
+.sb-tiw{display:flex;align-items:center;gap:4px}
+.sb-ti{font-family:var(--mono);font-weight:600;font-size:.75rem;width:100%;background:var(--input);border:1px solid var(--border);border-radius:4px;padding:5px 6px;color:var(--accent);outline:none}
+.sb-ti:focus{border-color:var(--accentB)}
+.sb-tiu{font-family:var(--mono);font-size:.5rem;color:var(--dim);white-space:nowrap}
+.sb-hint{font-size:.48rem;color:var(--dim);margin-top:2px;line-height:1.3}
+.sb-reset{width:100%;font-family:var(--mono);font-size:.6rem;font-weight:600;background:var(--raised);color:var(--muted);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;cursor:pointer;transition:all .15s}
+.sb-reset:hover{background:var(--hover);color:var(--text);border-color:var(--bfocus)}
+.sb-divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ═══ MAIN SECTIONS ═══ */
+.slabel{font-family:var(--mono);font-size:.56rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px;box-shadow:var(--sh)}
+
+/* Legend */
+.legend-bar{display:flex;gap:10px;flex-wrap:wrap;font-size:.58rem;align-items:center;padding:7px 12px;background:var(--raised);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px}
+.legend-bar .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.legend-item{display:flex;align-items:center;gap:3px;color:var(--muted)}
+
+/* Gauges */
+.lsum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.lbox{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.lbox-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.lbox-t{font-family:var(--mono);font-size:.54rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.lbox-bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.lbox-fill{height:100%;border-radius:3px;transition:width .3s,background .3s}
+.lbox-det{font-size:.62rem;color:var(--muted);line-height:1.5}
+.lbox-det strong{color:var(--text)}
+
+/* Pills */
+.pill{font-family:var(--mono);font-size:.52rem;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.pg{background:var(--greenD);color:var(--green);border:1px solid var(--greenB)}
+.py{background:var(--yellowD);color:var(--yellow);border:1px solid var(--yellowB)}
+.pr{background:var(--redD);color:var(--red);border:1px solid var(--redB)}
+
+/* Recommendation */
+.reco{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;font-size:.78rem;color:var(--muted);line-height:1.7;box-shadow:var(--sh)}
+.reco strong{color:var(--text)}
+.rec-tag{font-family:var(--mono);font-size:.48rem;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--greenD);color:var(--green);border:1px solid var(--greenB);margin-left:6px;white-space:nowrap;vertical-align:middle}
+
+/* Table */
+.table-wrap{overflow:visible}
+table{width:100%;border-collapse:collapse}
+thead{position:relative;z-index:10}
+thead th{font-family:var(--mono);font-size:.52rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;padding:9px 8px;text-align:left;border-bottom:2px solid var(--border);background:var(--raised);white-space:nowrap;position:relative}
+thead th.r{text-align:right}thead th.c{text-align:center}
+tbody td.r{text-align:right}tbody td.c{text-align:center}
+thead th.green{color:var(--green)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--hover)}
+tbody tr.best-row{background:var(--greenD)}
+tbody td{padding:9px 8px;vertical-align:middle}
+.mn{font-weight:600;font-size:.82rem;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.mnt{font-size:.6rem;color:var(--dim);margin-top:2px;white-space:normal;max-width:220px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.sn{font-family:var(--mono);font-weight:700;font-size:.82rem;color:var(--green)}
+.sn.over{color:var(--red)}
+.lt{display:block;font-size:.52rem;color:var(--dim);margin-top:1px}
+.qb{display:flex;align-items:center;gap:6px}.qbt{width:50px;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.qbf{height:100%;border-radius:3px}.qbn{font-family:var(--mono);font-size:.65rem;font-weight:700;color:var(--muted)}
+
+/* Strategy */
+.strat-details{margin-bottom:16px}
+.strat-toggle{cursor:pointer;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);display:flex;align-items:center;list-style:none;transition:background .15s}
+.strat-toggle:hover{background:var(--hover)}
+.strat-toggle::-webkit-details-marker{display:none}
+.strat-toggle::before{content:'▶';font-size:.6rem;color:var(--dim);margin-right:8px;transition:transform .2s}
+.strat-details[open] .strat-toggle::before{transform:rotate(90deg)}
+.strat-roles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.strat-role{border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;background:var(--bg);transition:border-color .2s}
+.strat-role.active{border-color:var(--accent);background:var(--accentD)}
+.strat-role-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.strat-role-name{font-family:var(--mono);font-size:.52rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.strat-role-pct{font-family:var(--mono);font-size:.58rem;font-weight:700;color:var(--muted)}
+.strat-role-model{font-weight:700;font-size:.76rem;display:flex;align-items:center;gap:5px}
+.strat-role-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.strat-role-note{font-size:.58rem;color:var(--dim);margin-top:3px}
+.strat-summary{font-size:.72rem;color:var(--muted);line-height:1.65;padding-top:12px;border-top:1px solid var(--border)}
+.strat-summary strong{color:var(--text)}
+.strat-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:10px 0 6px}
+.strat-bar div{transition:width .3s ease}
+.strat-bar-legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.58rem;margin-bottom:12px}
+.strat-bar-legend span{display:flex;align-items:center;gap:4px}
+.strat-bar-legend .dot{width:6px;height:6px;border-radius:50%}
+
+/* Tooltips */
+.tip{position:relative;cursor:help;display:inline-flex;align-items:center;gap:3px}
+.tip .tip-icon{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;background:var(--border);color:var(--dim);font-size:.5rem;font-weight:700;font-family:var(--sans);flex-shrink:0;line-height:1}
+.tip .tip-text{visibility:hidden;opacity:0;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-family:var(--sans);font-size:.6rem;font-weight:400;line-height:1.45;padding:7px 9px;border-radius:6px;width:max-content;max-width:240px;white-space:normal;text-transform:none;letter-spacing:normal;z-index:200;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:opacity .15s,visibility .15s}
+.tip .tip-text::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--text)}
+.tip:hover .tip-text{visibility:visible;opacity:1}
+.tip-r .tip-text{left:auto;right:0;transform:none}
+.tip-r .tip-text::after{left:auto;right:12px;transform:none}
+.tip-l .tip-text{left:0;transform:none}
+.tip-l .tip-text::after{left:12px;transform:none}
+.tip-down .tip-text{bottom:auto;top:calc(100% + 6px)}
+.tip-down .tip-text::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--text)}
+
+/* Footer */
+.footer{text-align:center;font-size:.54rem;color:var(--dim);margin-top:24px;line-height:1.5;padding-top:14px;border-top:1px solid var(--border)}
+.footer-links{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px}
+.footer-sep{color:var(--border)}
+.footer-item{position:relative;display:inline-block}
+.footer-label{color:var(--accent);font-weight:600;cursor:pointer;border-bottom:1px dashed var(--accentB);padding-bottom:1px;transition:color .15s}
+.footer-label:hover{color:var(--accentL)}
+.footer-popup{visibility:hidden;opacity:0;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);font-size:.62rem;font-weight:400;line-height:1.55;text-align:left;padding:14px 16px;border-radius:var(--r);border:1px solid var(--border);width:320px;box-shadow:0 8px 24px rgba(0,0,0,.1);z-index:200;pointer-events:none;transition:opacity .2s,visibility .2s}
+.footer-popup::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--border)}
+.footer-popup-right{left:auto;right:0;transform:none}
+.footer-popup-right::after{left:auto;right:16px;transform:none}
+.footer-item:hover .footer-popup{visibility:visible;opacity:1;pointer-events:auto}
+code{font-family:var(--mono);font-size:.62rem;background:var(--raised);padding:1px 4px;border-radius:3px}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ai{animation:fadeUp .3s ease both}
+.d1{animation-delay:.04s}.d2{animation-delay:.08s}.d3{animation-delay:.12s}.d4{animation-delay:.16s}.d5{animation-delay:.2s}
+
+/* ═══ MOBILE ═══ */
+@media(max-width:1199px){
+  .main{padding:16px 14px 60px}
+  .table-wrap{overflow-x:auto}
+}
+@media(max-width:700px){
+  .lsum{grid-template-columns:1fr}
+  .strat-roles{grid-template-columns:1fr 1fr}
+  .hdr h1{font-size:1.15rem}
+}
+@media(max-width:500px){
+  .strat-roles{grid-template-columns:1fr}
+  .legend-bar{font-size:.5rem;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="main">
+    <div class="hdr ai">
+      <div>
+        <h1>Clausage</h1>
+        <div class="sub">Optimize your AI tool usage — plan, model & budget — never hit rate limits again</div>
+      </div>
+    </div>
+
+    <div class="intro ai" id="intro-text"></div>
+
+    <div class="legend-bar ai d1">
+      <span style="font-weight:600;color:var(--text)">Guide:</span>
+      <span class="legend-item"><span class="dot" style="background:var(--green)"></span> Safe</span>
+      <span class="legend-item"><span class="dot" style="background:var(--yellow)"></span> Tight</span>
+      <span class="legend-item"><span class="dot" style="background:var(--red)"></span> Exceeded</span>
+      <span class="legend-item">|</span>
+      <span class="legend-item"><span class="dot" style="background:#dc2626"></span> Opus</span>
+      <span class="legend-item"><span class="dot" style="background:#3b82f6"></span> Sonnet</span>
+      <span class="legend-item"><span class="dot" style="background:#16a34a"></span> Haiku</span>
+      <span class="legend-item">|</span>
+      <span class="legend-item">★ recommended · ● selected</span>
+    </div>
+
+    <!-- Gauges -->
+    <div class="slabel ai d2" id="gauge-label">Limit Usage</div>
+    <div class="lsum ai d2">
+      <div class="lbox">
+        <div class="lbox-h"><span class="lbox-t" id="gauge1-title">① 5-Hour Window</span><span class="pill" id="lp1"></span></div>
+        <div class="lbox-bar"><div class="lbox-fill" id="lf1"></div></div>
+        <div class="lbox-det" id="ld1"></div>
+      </div>
+      <div class="lbox">
+        <div class="lbox-h"><span class="lbox-t" id="gauge2-title">② Weekly Cap</span><span class="pill" id="lp2"></span></div>
+        <div class="lbox-bar"><div class="lbox-fill" id="lf2"></div></div>
+        <div class="lbox-det" id="ld2"></div>
+      </div>
+    </div>
+
+    <!-- Cost comparison -->
+    <div class="slabel ai d2">Cost Comparison</div>
+    <div class="lsum ai d2" id="cost-cards"></div>
+
+    <!-- Recommendation -->
+    <div class="slabel ai d3" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span>Recommendation — Single Model</span>
+      <select id="model-select" style="font-family:var(--mono);font-size:.62rem;font-weight:600;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--card);color:var(--accent);outline:none;cursor:pointer">
+        <option value="-1">Auto (best for you)</option>
+      </select>
+    </div>
+    <div class="reco ai d3" id="rec"></div>
+
+    <!-- Multi-Model Strategy -->
+    <details class="strat-details ai d3" id="strat-details">
+      <summary class="strat-toggle">
+        <span class="slabel" style="margin:0;display:inline">Agent Team Strategy — Multi-Model</span>
+        <span class="pill" id="strat-pill" style="margin-left:8px">COMPUTING</span>
+      </summary>
+      <div class="card" style="padding:0;overflow:visible;margin-top:10px;border-top:none" id="strat-card">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);background:var(--raised)">
+          <div style="font-size:.66rem;color:var(--muted)">Uses the selected model as main executor, assigns optimal models to other roles</div>
+        </div>
+        <div style="padding:16px" id="strat-body"></div>
+      </div>
+    </details>
+
+    <!-- Model table -->
+    <div class="slabel ai d3" style="margin-top:16px">Per Model Breakdown (Best → Worst)</div>
+    <div class="card ai d3" style="overflow:visible"><div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th><span class="tip tip-l tip-down">Model · Effort<span class="tip-text">Model and effort level. Higher effort = deeper thinking = more tokens/request.</span></span></th>
+          <th class="c"><span class="tip tip-down">Quality<span class="tip-text">Quality score 0–100. Based on SWE-bench, Terminal-Bench etc.</span></span></th>
+          <th class="r"><span class="tip tip-r tip-down">Tok/Req<span class="tip-text">Total tokens per request: input + thinking + output.</span></span></th>
+          <th class="r green"><span class="tip tip-r tip-down">Safe/5hr<span class="tip-text">Max requests in a 5hr window at 80% safety margin.</span></span></th>
+          <th class="r green"><span class="tip tip-r tip-down">Safe/Hour<span class="tip-text">Sustainable request rate respecting both limits.</span></span></th>
+          <th class="r green"><span class="tip tip-r tip-down">Safe/Day<span class="tip-text">Safe/Hour × Hours/Day.</span></span></th>
+          <th class="r green"><span class="tip tip-r tip-down">Safe/Week<span class="tip-text">Safe/Day × Days/Week.</span></span></th>
+          <th class="r"><span class="tip tip-r tip-down">Limit<span class="tip-text">Which limit constrains more: 5hr window or weekly cap.</span></span></th>
+          <th class="r" style="color:var(--accent)"><span class="tip tip-r tip-down">⏱ Fill<span class="tip-text">At your Reqs/Hour, how long until the 5hr window is full. ✓ = survives, ⚠ = tight, ✗ = exceeds.</span></span></th>
+        </tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+    </div></div>
+
+    <div class="footer ai d5">
+      <div style="margin-bottom:10px">
+        Data last verified: April 10, 2026 ·
+        Plans: <a href="https://claude.ai/pricing" style="color:var(--accent)">claude.ai</a> ·
+        API: <a href="https://platform.claude.com/docs/en/about-claude/pricing" style="color:var(--accent)">platform.claude.com</a> ·
+        Models: Anthropic docs, Artificial Analysis, community tools.
+      </div>
+      <div class="footer-links">
+        <span class="footer-item">
+          <span class="footer-label">⚠ Disclaimer</span>
+          <span class="footer-popup">
+            This tool is provided for <strong>informational and planning purposes only</strong>.
+            All calculations are based on heuristic estimates and publicly available information.
+            Token budgets, plan limits, and cost projections are approximations — Anthropic does not publish exact token quotas for subscription plans.
+            Actual usage may differ significantly depending on task complexity, conversation length, model behavior, prompt caching, and other factors.
+            <strong>No guarantee is made regarding the accuracy, completeness, or reliability of the results.</strong>
+            This tool is not affiliated with, endorsed by, or officially supported by Anthropic.
+            The author accepts no liability for decisions made based on these calculations.
+          </span>
+        </span>
+        <span class="footer-sep">·</span>
+        <span class="footer-item">
+          <span class="footer-label">Imprint</span>
+          <span class="footer-popup" id="imprint-popup">
+            <strong>Imprint</strong> (§5 DDG)<br>
+            <span id="pii-content"></span>
+          </span>
+        </span>
+        <span class="footer-sep">·</span>
+        <span class="footer-item">
+          <span class="footer-label">Datenschutz</span>
+          <span class="footer-popup footer-popup-right">
+            <strong>Datenschutzerklärung</strong> (Privacy Policy)<br><br>
+            This website does not collect, store, or process any personal data.
+            No cookies are used. No analytics or tracking tools are employed.
+            All calculations are performed entirely in your browser (client-side JavaScript); no data is transmitted to any server.
+            Hosted on <strong>GitHub Pages</strong> (GitHub, Inc.).
+            GitHub may collect IP addresses in server logs.
+            See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" style="color:var(--accent)">GitHub Privacy Statement</a>.
+          </span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">AI Tool</div>
+      <select id="provider-select" class="sb-plan-select" style="margin-bottom:8px">
+        <option value="claude" selected>Claude (Anthropic)</option>
+      </select>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Plan</div>
+      <select id="plan-select" class="sb-plan-select"></select>
+    </div>
+    <div class="sb-divider"></div>
+
+    <div class="sb-section">
+      <div class="sb-title">Work Schedule</div>
+      <div class="sb-card">
+        <label>Hours / Day <span class="sb-info">?<span class="tip-text">How many hours per day you actively use Claude. More hours = more daily requests but also more weekly token burn.</span></span></label>
+        <div class="sb-cr"><input type="range" id="sl-h" min="1" max="24" step="1" value="10"><div class="sb-cv" id="v-h">10h</div></div>
+      </div>
+      <div class="sb-card">
+        <label>Days / Week <span class="sb-info">?<span class="tip-text">How many days per week you use Claude. More days = tighter weekly budget per day.</span></span></label>
+        <div class="sb-cr"><input type="range" id="sl-d" min="1" max="7" step="1" value="6"><div class="sb-cv" id="v-d">6d</div></div>
+      </div>
+      <div class="sb-card">
+        <label>Reqs / Hour <span class="sb-info">?<span class="tip-text">Your actual request pace during active coding. Normal: 8–15. Intense debugging bursts: 20–30+. This drives the "Fill" column and gauge calculations.</span></span></label>
+        <div class="sb-cr"><input type="range" id="sl-rph" min="1" max="60" step="1" value="15"><div class="sb-cv" id="v-rph">15</div></div>
+        <div class="sb-hint">Normal: 8–15 · Burst: 20–30+</div>
+      </div>
+    </div>
+    <div class="sb-divider"></div>
+
+    <div class="sb-section">
+      <div class="sb-title">Token Settings</div>
+      <div class="sb-card">
+        <label>Context / Request <span class="sb-info">?<span class="tip-text">Extra input tokens per request from conversation history, loaded files, and tool results. Fresh session: 5–20K. Mid-session: 20–80K. Large project: 80K–1M. Opus/Sonnet 4.6 support up to 1M context.</span></span></label>
+        <div class="sb-cr"><input type="range" id="sl-ctx" min="0" max="1000000" step="500" value="20000"><div class="sb-cv" id="v-ctx">20K</div></div>
+        <div class="sb-hint">Fresh: 5–20K · Mid: 20–80K · Large: 80K–1M</div>
+      </div>
+      <div class="sb-card" id="cc-win">
+        <label>5-Hour Window <span class="sb-info">?<span class="tip-text">Token budget per rolling 5-hour window. Resets 5h after your first message. Defaults change with plan. Adjust based on /context in Claude Code.</span></span></label>
+        <div class="sb-tiw"><input type="number" class="sb-ti" id="t-win" value="9000000" min="10000" max="500000000" step="10000"><span class="sb-tiu">tok</span></div>
+        <div class="sb-hint" id="hint-win">~9.00M Max 20x</div>
+      </div>
+      <div class="sb-card" id="cc-wk">
+        <label>Weekly Cap <span class="sb-info">?<span class="tip-text">Total token budget for the week. A separate limit — heavy daily use drains this even if you never fill a single window.</span></span></label>
+        <div class="sb-tiw"><input type="number" class="sb-ti" id="t-wk" value="90000000" min="100000" max="1000000000" step="100000"><span class="sb-tiu">tok</span></div>
+        <div class="sb-hint" id="hint-wk">~90.00M Max 20x</div>
+      </div>
+      <div class="sb-card" id="cc-budget" style="display:none">
+        <label>Monthly Budget <span class="sb-info">?<span class="tip-text">Your monthly spending limit for API usage. No token quotas — you pay per token. Prompt caching can reduce costs by up to 90%.</span></span></label>
+        <div class="sb-tiw"><span class="sb-tiu" style="order:-1;font-size:.7rem;font-weight:700;color:var(--accent)">$</span><input type="number" class="sb-ti" id="t-budget" value="100" min="1" max="100000" step="1"></div>
+        <div class="sb-hint" id="hint-budget">Set your monthly $ limit</div>
+      </div>
+    </div>
+    <div class="sb-divider"></div>
+
+    <button class="sb-reset" id="reset-btn">↺ Reset to defaults</button>
+  </div>
+
+  <!-- Sidebar toggle (mobile) -->
+  <button class="sidebar-toggle" id="sb-toggle" title="Toggle settings panel">⚙</button>
+</div>
+
+<script>
+// Sidebar toggle — push layout
+(function(){
+  const sb = document.getElementById('sidebar');
+  const mn = document.querySelector('.main');
+  const btn = document.getElementById('sb-toggle');
+  function toggle(){
+    sb.classList.toggle('closed');
+    mn.classList.toggle('full');
+    btn.classList.toggle('active');
+  }
+  btn.onclick = toggle;
+})();
+
+// PII protection — decode imprint data on page load
+// Data is not stored as plain text in HTML source to prevent bot scraping
+(function(){
+  var d = [86,105,101,116,32,72,97,105,32,78,103,117,121,101,110];
+  var a = [83,99,104,109,105,100,115,116,114,46,32,49,51,44,32,49,48,49,55,57,32,66,101,114,108,105,110,44,32,71,101,114,109,97,110,121];
+  var e = [109,101,64,118,105,101,116,104,97,105,110,103,117,121,101,110,46,100,101];
+  var s = function(c){ return c.map(function(v){ return String.fromCharCode(v); }).join(''); };
+  var el = document.getElementById('pii-content');
+  if(el){ el.innerHTML = s(d)+'<br>'+s(a)+'<br>E-Mail: '+s(e); }
+})();
+</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG — Change these to update defaults, models, or thresholds.
+//          Everything else reads from here.
+// ═══════════════════════════════════════════════════════
+
+const CONFIG = {
+
+  // Safety margin: 0.80 = use max 80% of each limit
+  safetyMargin: 0.80,
+
+  // Gauge threshold: below this = green, above = yellow
+  gaugeOkThreshold: 0.85,
+
+  // Minimum viable reqs/hour to recommend a model
+  minReqsPerHour: 1,
+
+  // Input field constraints
+  limits: {
+    h:   { min: 1,      max: 24 },
+    d:   { min: 1,      max: 7 },
+    rph: { min: 1,      max: 60 },
+    ctx: { min: 0,      max: 1000000 },
+    bW:  { min: 10000,  max: 500000000 },
+    bK:  { min: 100000, max: 1000000000 },
+  },
+
+  // DOM element IDs for inputs
+  inputIds: {
+    h: 'sl-h', hVal: 'v-h',
+    d: 'sl-d', dVal: 'v-d',
+    rph: 'sl-rph', rphVal: 'v-rph',
+    ctx: 'sl-ctx', ctxVal: 'v-ctx',
+    bW: 't-win',
+    bK: 't-wk',
+    budget: 't-budget',
+  },
+
+  // DOM element IDs for outputs
+  outputIds: {
+    gauge1Pill: 'lp1', gauge1Fill: 'lf1', gauge1Detail: 'ld1',
+    gauge2Pill: 'lp2', gauge2Fill: 'lf2', gauge2Detail: 'ld2',
+    costCards: 'cost-cards',
+    table: 'tbl',
+    modelSelect: 'model-select',
+    recommendation: 'rec',
+    stratPill: 'strat-pill',
+    stratBody: 'strat-body',
+    planSelect: 'plan-select',
+    introText: 'intro-text',
+    hintWin: 'hint-win',
+    hintWk: 'hint-wk',
+    hintBudget: 'hint-budget',
+    ccWin: 'cc-win',
+    ccWk: 'cc-wk',
+    ccBudget: 'cc-budget',
+    resetBtn: 'reset-btn',
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+// MODEL DATA — Estimated token costs per request by model and effort level.
+// Based on Anthropic documentation and public benchmarks.
+// These are heuristic approximations; actual values vary by task and context.
+// ═══════════════════════════════════════════════════════
+
+const MODELS = [
+  { n:"Opus 4.6 · max",      e:"max",    q:100, c:"#dc2626", fam:"opus",   th:50000, vi:4000, ii:8000,  nt:"No constraint on thinking. Opus only. Reserved for hardest problems." },
+  { n:"Opus 4.6 · high",     e:"high",   q:95,  c:"#ef4444", fam:"opus",   th:25000, vi:3500, ii:7000,  nt:"Deep thinking almost always. Architecture & complex debugging." },
+  { n:"Sonnet 4.6 · high",   e:"high",   q:93,  c:"#2563eb", fam:"sonnet", th:28000, vi:3000, ii:6500,  nt:"Near-Opus quality. More verbose thinking than Opus at high effort." },
+  { n:"Opus 4.6 · medium",   e:"medium", q:85,  c:"#f87171", fam:"opus",   th:8000,  vi:3000, ii:6000,  nt:"Claude Code default (Max plan). Thinks when needed, skips when not." },
+  { n:"Sonnet 4.6 · medium", e:"medium", q:82,  c:"#3b82f6", fam:"sonnet", th:5000,  vi:2500, ii:5500,  nt:"Anthropic recommended for most tasks. Efficient on budget." },
+  { n:"Opus 4.6 · low",      e:"low",    q:70,  c:"#fca5a5", fam:"opus",   th:1000,  vi:2000, ii:5000,  nt:"Skips thinking. Fast for simple tasks." },
+  { n:"Sonnet 4.6 · low",    e:"low",    q:68,  c:"#60a5fa", fam:"sonnet", th:800,   vi:1800, ii:4500,  nt:"Quick edits, formatting. Very light on budget." },
+  { n:"Haiku 4.5",           e:"default",q:55,  c:"#16a34a", fam:"haiku",  th:1000,  vi:1500, ii:3500,  nt:"Fastest & cheapest. Lookups, simple generation." },
+];
+
+// API pricing per model family ($/MTok) — see platform.claude.com
+const API_PRICING = {
+  opus:   { input: 5,  output: 25 },
+  sonnet: { input: 3,  output: 15 },
+  haiku:  { input: 1,  output: 5  },
+};
+
+// ═══════════════════════════════════════════════════════
+// PLAN DATA — Estimated token budgets and defaults per plan.
+// Anthropic does not publish exact token quotas for consumer plans.
+// All values are heuristic estimates. Users should calibrate via /stats.
+// ═══════════════════════════════════════════════════════
+
+const PLANS = [
+  // Per-plan defaults reflect typical usage patterns.
+  { id:'free',  name:'Free',     price:'$0',      priceNum:0,
+    window5h:300000,    weeklyCap:2000000,   defaultCtx:500,
+    defaultH:2, defaultD:5, defaultRph:3,
+    msgs5h:'varies', defaultEffort:'high', hasClaudeCode:false, hasOpus:false,
+    badge:'FREE — $0', note:'Limited. ~10-50 msgs/5hr depending on length. No Claude Code.' },
+  { id:'pro',   name:'Pro',      price:'$20/mo',  priceNum:20,
+    window5h:450000,    weeklyCap:4500000,   defaultCtx:3000,
+    defaultH:6, defaultD:5, defaultRph:4,
+    msgs5h:'~45', defaultEffort:'medium', hasClaudeCode:true, hasOpus:true,
+    badge:'PRO — $20/mo', note:'~45 msgs/5hr. Claude Code included. Weekly cap applies.' },
+  { id:'max5',  name:'Max 5x',   price:'$100/mo', priceNum:100,
+    window5h:2250000,   weeklyCap:22500000,  defaultCtx:20000,
+    defaultH:8, defaultD:5, defaultRph:10,
+    msgs5h:'~225', defaultEffort:'medium', hasClaudeCode:true, hasOpus:true,
+    badge:'MAX 5x — $100/mo', note:'~225 msgs/5hr. Priority access. Agent Teams.' },
+  { id:'max20', name:'Max 20x',  price:'$200/mo', priceNum:200,
+    window5h:9000000,   weeklyCap:90000000,  defaultCtx:20000,
+    defaultH:10, defaultD:6, defaultRph:15,
+    msgs5h:'~900', defaultEffort:'medium', hasClaudeCode:true, hasOpus:true,
+    badge:'MAX 20x — $200/mo', note:'~900 msgs/5hr. Most headroom. Agent Teams.' },
+  { id:'api',   name:'API',      price:'Pay-per-token', priceNum:0,
+    window5h:999999999, weeklyCap:999999999, defaultCtx:20000,
+    defaultH:8, defaultD:5, defaultRph:10,
+    isAPI:true, defaultBudget:100,
+    msgs5h:'unlimited', defaultEffort:'high', hasClaudeCode:true, hasOpus:true,
+    badge:'API — Pay-per-token', note:'No token limits. Pay per token. Opus $5/$25, Sonnet $3/$15, Haiku $1/$5 per MTok.' },
+];
+
+const DEFAULT_PLAN_IDX = 3; // Max 20x
+
+// ═══════════════════════════════════════════════════════
+// UTILITIES — Pure helper functions, no DOM access
+// ═══════════════════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const tokPerReq = (m, ctx) => (m.ii + (ctx || 0)) + m.th + m.vi;
+const fmtK = v => v >= 1000000 ? (v / 1e6).toFixed(1) + 'M' : (v / 1000).toFixed(v >= 100000 ? 0 : 1) + 'K';
+const fmtM = v => (v / 1e6).toFixed(2) + 'M';
+
+// ═══════════════════════════════════════════════════════
+// INPUT — Read & validate all user inputs from DOM
+// ═══════════════════════════════════════════════════════
+
+function getInputs() {
+  const ids = CONFIG.inputIds;
+  const lim = CONFIG.limits;
+  const plan = getActivePlan();
+  return {
+    h:   clamp(parseInt($(ids.h).value)   || plan.defaultH,   lim.h.min,   lim.h.max),
+    d:   clamp(parseInt($(ids.d).value)   || plan.defaultD,   lim.d.min,   lim.d.max),
+    rph: clamp(parseInt($(ids.rph).value) || plan.defaultRph, lim.rph.min, lim.rph.max),
+    ctx: clamp(parseInt($(ids.ctx).value) || 0,               lim.ctx.min, lim.ctx.max),
+    bW:  clamp(parseInt($(ids.bW).value)  || plan.window5h,   lim.bW.min, lim.bW.max),
+    bK:  clamp(parseInt($(ids.bK).value)  || plan.weeklyCap,  lim.bK.min, lim.bK.max),
+    budget: Math.max(1, parseInt($(ids.budget).value) || (plan.defaultBudget || 100)),
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// CALCULATION — Pure math, no DOM. Takes model + inputs, returns results.
+// ═══════════════════════════════════════════════════════
+
+function calcSafe(model, ctx, h, d, bW, bK) {
+  const t = tokPerReq(model, ctx);
+  const S = CONFIG.safetyMargin;
+
+  // Limit 1: 5-hour window
+  const maxWin   = Math.floor(bW / t);
+  const safeWin  = Math.floor(maxWin * S);
+  const perHrWin = safeWin / 5;
+
+  // Limit 2: weekly cap
+  const hrsWeek   = h * d;
+  const maxWeek   = Math.floor(bK / t);
+  const safeWeek  = Math.floor(maxWeek * S);
+  const perHrWeek = hrsWeek > 0 ? safeWeek / hrsWeek : 0;
+
+  // Speed limit = tighter of the two
+  const perHour    = Math.min(perHrWin, perHrWeek);
+  const bottleneck = perHrWin <= perHrWeek ? '5hr window' : 'weekly cap';
+
+  const perDay  = Math.floor(perHour * h);
+  const perWeek = Math.floor(perHour * h * d);
+
+  return {
+    t, maxWin, safeWin, safeWeek,
+    perHour: Math.floor(perHour * 10) / 10,
+    perDay, perWeek, bottleneck,
+  };
+}
+
+// Calculate "reality check": at user's actual request pace, when do they hit each limit?
+function calcReality(model, ctx, rph, h, d, bW, bK) {
+  const t = tokPerReq(model, ctx);
+  const tokPerHour = rph * t;
+
+  // Window: how many hours until 5hr window is full?
+  const hoursToFillWindow = bW / tokPerHour;
+  const windowOk = hoursToFillWindow >= 5; // can survive a full 5hr window
+
+  // Weekly: total tokens per week at this pace
+  const tokPerWeek = tokPerHour * h * d;
+  const weeklyPct = tokPerWeek / bK;
+  const weeklyOk = weeklyPct <= 1.0;
+
+  // How many days until weekly cap is hit?
+  const tokPerDay = tokPerHour * h;
+  const daysToFillWeek = tokPerDay > 0 ? bK / tokPerDay : Infinity;
+
+  return {
+    t, tokPerHour, tokPerWeek,
+    hoursToFillWindow: Math.round(hoursToFillWindow * 10) / 10,
+    windowOk,
+    weeklyPct,
+    weeklyOk,
+    daysToFillWeek: Math.round(daysToFillWeek * 10) / 10,
+    overallOk: windowOk && weeklyOk,
+  };
+}
+
+function findBestModel(h, d, rph, ctx, bW, bK) {
+  // If user has forced a model via selector, use that
+  const sel = $(CONFIG.outputIds.modelSelect);
+  const forced = parseInt(sel.value);
+  if (forced >= 0 && forced < MODELS.length) return forced;
+
+  const plan = getActivePlan();
+  if (plan.isAPI) {
+    // API mode: highest quality model that fits within monthly budget
+    const budget = Math.max(1, parseInt($(CONFIG.inputIds.budget).value) || 100);
+    for (let i = 0; i < MODELS.length; i++) {
+      const cost = calcCost(MODELS[i], ctx, rph, h, d);
+      if (cost.perMonth <= budget) return i;
+    }
+    return MODELS.length - 1;
+  }
+
+  // Subscription mode: highest quality that survives BOTH token limits
+  for (let i = 0; i < MODELS.length; i++) {
+    const r = calcReality(MODELS[i], ctx, rph, h, d, bW, bK);
+    if (r.windowOk && r.weeklyOk) return i;
+  }
+  return MODELS.length - 1;
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDERERS — Each renders one section of the UI.
+//             All take (inputs, bestIdx) so they're composable.
+// ═══════════════════════════════════════════════════════
+
+function renderGauges(inputs, activeIdx) {
+  const ids = CONFIG.outputIds;
+  const m   = MODELS[activeIdx];
+  const plan = getActivePlan();
+  const ar  = calcReality(m, inputs.ctx, inputs.rph, inputs.h, inputs.d, inputs.bW, inputs.bK);
+
+  // Update section label
+  const isForced = parseInt($(ids.modelSelect).value) >= 0;
+  const modelLabel = `<strong style="color:${m.c}">${m.n}</strong>`;
+
+  if (plan.isAPI) {
+    // API MODE: gauges show daily and monthly cost vs budget
+    $('gauge1-title').textContent = '① Daily Burn';
+    $('gauge2-title').textContent = '② Monthly Budget';
+    const cost = calcCost(m, inputs.ctx, inputs.rph, inputs.h, inputs.d);
+    const fmtUsd = v => v >= 10 ? `$${Math.round(v)}` : `$${v.toFixed(2)}`;
+    const dailyBudget = inputs.budget / 30;
+
+    $('gauge-label').innerHTML = `Cost Burn Rate — For ${modelLabel} (${isForced ? 'selected' : 'recommended'})`;
+
+    // Daily cost gauge
+    const dayPct = cost.perDay / dailyBudget;
+    const dayColor = dayPct <= 0.80 ? 'var(--green)' : dayPct <= 1.0 ? 'var(--yellow)' : 'var(--red)';
+    const dayCls = dayPct <= 0.80 ? 'pg' : dayPct <= 1.0 ? 'py' : 'pr';
+    $(ids.gauge1Pill).className = `pill ${dayCls}`;
+    $(ids.gauge1Pill).textContent = `${fmtUsd(cost.perDay)}/d`;
+    $(ids.gauge1Fill).style.width = Math.min(dayPct * 100, 100) + '%';
+    $(ids.gauge1Fill).style.background = dayColor;
+    $(ids.gauge1Detail).innerHTML = `At <strong>${inputs.rph} reqs/hr × ${inputs.h}h</strong>: <strong>${fmtUsd(cost.perDay)}/day</strong> (budget allows ${fmtUsd(dailyBudget)}/day for $${inputs.budget}/mo).`;
+
+    // Monthly cost gauge
+    const moPct = cost.perMonth / inputs.budget;
+    const moColor = moPct <= 0.80 ? 'var(--green)' : moPct <= 1.0 ? 'var(--yellow)' : 'var(--red)';
+    const moCls = moPct <= 0.80 ? 'pg' : moPct <= 1.0 ? 'py' : 'pr';
+    $(ids.gauge2Pill).className = `pill ${moCls}`;
+    $(ids.gauge2Pill).textContent = `${Math.round(moPct * 100)}%`;
+    $(ids.gauge2Fill).style.width = Math.min(moPct * 100, 100) + '%';
+    $(ids.gauge2Fill).style.background = moColor;
+    $(ids.gauge2Detail).innerHTML = `Projected: <strong>${fmtUsd(cost.perMonth)}/mo</strong> of $${inputs.budget} budget.`
+      + (moPct <= 1.0 ? ' Within budget.' : ` <strong style="color:var(--red)">Exceeds budget by ${fmtUsd(cost.perMonth - inputs.budget)}!</strong>`);
+  } else {
+    // SUBSCRIPTION MODE: token-based gauges
+    $('gauge1-title').textContent = '① 5-Hour Window';
+    $('gauge2-title').textContent = '② Weekly Cap';
+    $('gauge-label').innerHTML = `Limit Usage — For ${modelLabel} (${isForced ? 'selected' : 'recommended'})`;
+
+    const winBurn = ar.tokPerHour * 5;
+    const winPct = winBurn / inputs.bW;
+    const winOk = winPct <= 1.0;
+    const winColor = winPct <= 0.80 ? 'var(--green)' : winPct <= 1.0 ? 'var(--yellow)' : 'var(--red)';
+    const winCls = winPct <= 0.80 ? 'pg' : winPct <= 1.0 ? 'py' : 'pr';
+    $(ids.gauge1Pill).className = `pill ${winCls}`;
+    $(ids.gauge1Pill).textContent = `${Math.round(winPct * 100)}%`;
+    $(ids.gauge1Fill).style.width = Math.min(winPct * 100, 100) + '%';
+    $(ids.gauge1Fill).style.background = winColor;
+    $(ids.gauge1Detail).innerHTML = `At <strong>${inputs.rph} reqs/hr</strong>: ${fmtK(ar.tokPerHour)}/hr × 5h = <strong>${fmtK(winBurn)}</strong> of ${fmtK(inputs.bW)}.`
+      + (winOk
+        ? ` Window lasts <strong style="color:var(--green)">${ar.hoursToFillWindow.toFixed(1)}h</strong>.`
+        : ` Window fills in <strong style="color:var(--red)">${ar.hoursToFillWindow < 1 ? Math.round(ar.hoursToFillWindow*60)+'min' : ar.hoursToFillWindow.toFixed(1)+'h'}</strong>!`);
+
+    const wkPct = ar.weeklyPct;
+    const wkOk = wkPct <= 1.0;
+    const wkColor = wkPct <= 0.80 ? 'var(--green)' : wkPct <= 1.0 ? 'var(--yellow)' : 'var(--red)';
+    const wkCls = wkPct <= 0.80 ? 'pg' : wkPct <= 1.0 ? 'py' : 'pr';
+    $(ids.gauge2Pill).className = `pill ${wkCls}`;
+    $(ids.gauge2Pill).textContent = `${Math.round(wkPct * 100)}%`;
+    $(ids.gauge2Fill).style.width = Math.min(wkPct * 100, 100) + '%';
+    $(ids.gauge2Fill).style.background = wkColor;
+    $(ids.gauge2Detail).innerHTML = `At <strong>${inputs.rph} reqs/hr × ${inputs.h}h × ${inputs.d}d</strong>: <strong>${fmtM(ar.tokPerWeek)}</strong> of ${fmtM(inputs.bK)} weekly.`
+      + (wkOk ? ` Lasts full week.` : ` Runs out by <strong style="color:var(--red)">day ${ar.daysToFillWeek.toFixed(1)}</strong>!`);
+  }
+}
+
+function calcCost(model, ctx, rph, h, d) {
+  const pricing = API_PRICING[model.fam];
+  const inputTok = model.ii + ctx;
+  const outputTok = model.th + model.vi;
+  const costPerReq = (inputTok * pricing.input + outputTok * pricing.output) / 1e6;
+  const reqsPerDay = rph * h;
+  const reqsPerWeek = reqsPerDay * d;
+  const reqsPerMonth = reqsPerWeek * 4.33;
+  return {
+    perReq: costPerReq,
+    perDay: costPerReq * reqsPerDay,
+    perWeek: costPerReq * reqsPerWeek,
+    perMonth: costPerReq * reqsPerMonth,
+    inputRate: pricing.input,
+    outputRate: pricing.output,
+  };
+}
+
+function renderCost(inputs, activeIdx) {
+  const { h, d, rph, ctx, budget } = inputs;
+  const m = MODELS[activeIdx];
+  const plan = getActivePlan();
+  const cost = calcCost(m, ctx, rph, h, d);
+
+  const fmtUsd = v => v >= 1000 ? `$${(v/1000).toFixed(1)}K` : v >= 10 ? `$${Math.round(v)}` : `$${v.toFixed(2)}`;
+
+  // API cost card (always shown)
+  const costCardHtml = `<div class="lbox">
+    <div class="lbox-h"><span class="lbox-t"><span class="tip tip-l">API Cost — ${m.n}<span class="tip-text">What your usage would cost at Anthropic API pay-as-you-go rates (no caching). ${m.fam.charAt(0).toUpperCase()+m.fam.slice(1)}: $${cost.inputRate}/MTok input, $${cost.outputRate}/MTok output. Does not include prompt caching discounts (up to 90% savings on repeated context).</span></span></span></div>
+    <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
+      <div><div style="font-size:.55rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em">Per Request</div><div style="font-size:1rem;font-weight:700;color:var(--text)">${fmtUsd(cost.perReq)}</div></div>
+      <div><div style="font-size:.55rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em">Per Day</div><div style="font-size:1rem;font-weight:700;color:var(--text)">${fmtUsd(cost.perDay)}</div></div>
+      <div><div style="font-size:.55rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em">Per Week</div><div style="font-size:1rem;font-weight:700;color:var(--text)">${fmtUsd(cost.perWeek)}</div></div>
+      <div><div style="font-size:.55rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em">Per Month</div><div style="font-size:1.1rem;font-weight:800;color:var(--accent)">${fmtUsd(cost.perMonth)}</div></div>
+    </div>
+  </div>`;
+
+  // Right card — different for API vs subscription
+  let rightCardHtml;
+  if (plan.isAPI) {
+    // API mode: show budget comparison
+    const overUnder = cost.perMonth - budget;
+    const budgetPct = Math.round((cost.perMonth / budget) * 100);
+    if (overUnder <= 0) {
+      rightCardHtml = `<div class="lbox" style="border-color:var(--greenB)">
+        <div class="lbox-h"><span class="lbox-t">Budget Check</span><span class="pill pg">${budgetPct}%</span></div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--green);margin:4px 0">${fmtUsd(Math.abs(overUnder))}/mo under budget</div>
+        <div style="font-size:.65rem;color:var(--muted)">Projected: ${fmtUsd(cost.perMonth)}/mo of $${budget} budget. You can afford <strong>${Math.floor(budget / cost.perReq)}</strong> total reqs/month at this model.</div>
+      </div>`;
+    } else {
+      rightCardHtml = `<div class="lbox" style="border-color:var(--redB)">
+        <div class="lbox-h"><span class="lbox-t">Budget Check</span><span class="pill pr">${budgetPct}%</span></div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--red);margin:4px 0">${fmtUsd(overUnder)}/mo over budget</div>
+        <div style="font-size:.65rem;color:var(--muted)">Projected: ${fmtUsd(cost.perMonth)}/mo exceeds $${budget} budget. Reduce reqs/hour, context, or switch to a lighter model.</div>
+      </div>`;
+    }
+  } else if (plan.priceNum === 0) {
+    rightCardHtml = `<div class="lbox">
+      <div class="lbox-h"><span class="lbox-t">Your Savings</span><span class="pill pg">FREE</span></div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:6px">Free plan has no cost. API equivalent would be <strong>${fmtUsd(cost.perMonth)}/mo</strong>.</div>
+    </div>`;
+  } else {
+    const savings = cost.perMonth - plan.priceNum;
+    const savingsPct = Math.round((savings / cost.perMonth) * 100);
+    if (savings > 0) {
+      rightCardHtml = `<div class="lbox" style="border-color:var(--greenB)">
+        <div class="lbox-h"><span class="lbox-t">You Save</span><span class="pill pg">${savingsPct}%</span></div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--green);margin:4px 0">${fmtUsd(savings)}/mo</div>
+        <div style="font-size:.65rem;color:var(--muted)">API: ${fmtUsd(cost.perMonth)}/mo vs. ${plan.name}: $${plan.priceNum}/mo. <strong>Your plan pays for itself ${(cost.perMonth / plan.priceNum).toFixed(1)}×</strong> over.</div>
+      </div>`;
+    } else {
+      rightCardHtml = `<div class="lbox" style="border-color:var(--yellowB)">
+        <div class="lbox-h"><span class="lbox-t">Savings</span><span class="pill py">API cheaper</span></div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--yellow);margin:4px 0">API is ${fmtUsd(Math.abs(savings))}/mo cheaper</div>
+        <div style="font-size:.65rem;color:var(--muted)">API: ${fmtUsd(cost.perMonth)}/mo vs. ${plan.name}: $${plan.priceNum}/mo. Consider pay-as-you-go or a lower plan.</div>
+      </div>`;
+    }
+  }
+
+  $(CONFIG.outputIds.costCards).innerHTML = costCardHtml + rightCardHtml;
+}
+
+function renderTableRow(model, stats, reality, isBest, isActive) {
+  const tagBest   = isBest ? `<span class="rec-tag">★ best for you</span>` : '';
+  const tagActive = (!isBest && isActive) ? `<span class="rec-tag" style="background:var(--accentD);color:var(--accent);border-color:var(--accentB)">● selected</span>` : '';
+  const rowCls = isActive ? 'best-row' : '';
+
+  // Color the "safe" numbers based on whether this model actually survives
+  // the user's real pace (reality check), not just theoretical safe speed
+  const survives = reality.overallOk;
+  const cls = survives ? 'sn' : 'sn over';
+
+  const ok = stats.perHour >= CONFIG.minReqsPerHour;
+  const mins = ok ? Math.round(60 / stats.perHour) : null;
+
+  // Reality: time to fill window at user's actual req/hour pace
+  const wh = reality.hoursToFillWindow;
+  const wColor = wh >= 5 ? 'var(--green)' : wh >= 2 ? 'var(--yellow)' : 'var(--red)';
+  const wLabel = wh >= 10 ? `${wh.toFixed(0)}h` : wh >= 1 ? `${wh.toFixed(1)}h` : `${Math.round(wh * 60)}min`;
+  const wIcon = wh >= 5 ? '✓' : wh >= 2 ? '⚠' : '✗';
+
+  return `<tr class="${rowCls}">
+    <td><div class="mn"><span class="dot" style="background:${model.c}"></span>${model.n}${tagBest}${tagActive}</div><div class="mnt">${model.nt}</div></td>
+    <td class="c"><div class="qb"><div class="qbt"><div class="qbf" style="width:${model.q}%;background:${model.c}"></div></div><div class="qbn">${model.q}</div></div></td>
+    <td class="r" style="font-family:var(--mono);font-weight:500;font-size:.8rem">${fmtK(stats.t)}</td>
+    <td class="r"><span class="${cls}">${stats.safeWin}</span></td>
+    <td class="r">
+      <span class="${cls}">${ok ? stats.perHour.toFixed(1) : '<1'}</span>
+      ${ok ? `<span class="lt">≈ 1 per ${mins} min</span>` : `<span class="lt" style="color:var(--red)">too slow</span>`}
+    </td>
+    <td class="r"><span class="${cls}">${stats.perDay}</span></td>
+    <td class="r"><span class="${cls}">${stats.perWeek}</span></td>
+    <td class="r" style="font-family:var(--mono);font-size:.58rem;color:var(--dim)">${stats.bottleneck}</td>
+    <td class="r" style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:${wColor}">${wLabel} ${wIcon}</td>
+  </tr>`;
+}
+
+function renderTable(inputs, activeIdx) {
+  const { h, d, rph, ctx, bW, bK, budget } = inputs;
+  const plan = getActivePlan();
+  let autoBest = MODELS.length - 1;
+  if (plan.isAPI) {
+    for (let i = 0; i < MODELS.length; i++) {
+      if (calcCost(MODELS[i], ctx, rph, h, d).perMonth <= budget) { autoBest = i; break; }
+    }
+  } else {
+    for (let i = 0; i < MODELS.length; i++) {
+      const r = calcReality(MODELS[i], ctx, rph, h, d, bW, bK);
+      if (r.windowOk && r.weeklyOk) { autoBest = i; break; }
+    }
+  }
+
+  $(CONFIG.outputIds.table).innerHTML = MODELS.map((m, i) =>
+    renderTableRow(m, calcSafe(m, ctx, h, d, bW, bK), calcReality(m, ctx, rph, h, d, bW, bK), i === autoBest, i === activeIdx)
+  ).join('');
+}
+
+function renderRecommendation(inputs, activeIdx) {
+  const { h, d, rph, ctx, bW, bK, budget } = inputs;
+  const am = MODELS[activeIdx];
+  const plan = getActivePlan();
+  const isForced = parseInt($(CONFIG.outputIds.modelSelect).value) >= 0;
+  const label = isForced ? '● Selected model' : '★ Recommended';
+  const fmtUsd = v => v >= 10 ? `$${Math.round(v)}` : `$${v.toFixed(2)}`;
+
+  let html;
+  if (plan.isAPI) {
+    // API MODE: cost-based recommendation
+    const cost = calcCost(am, ctx, rph, h, d);
+    const withinBudget = cost.perMonth <= budget;
+    html = `<strong>${label} for ${h}h/day, ${d}d/week:</strong> <strong style="color:${am.c}">${am.n}</strong> (quality ${am.q}/100).
+      Cost: <strong>${fmtUsd(cost.perReq)}/req</strong>, <strong>${fmtUsd(cost.perDay)}/day</strong>, <strong style="color:var(--accent)">${fmtUsd(cost.perMonth)}/mo</strong>.`;
+
+    html += `<br><br><strong style="color:var(--accent)">💰 Budget check at your pace (${rph} reqs/hour):</strong> `;
+    if (withinBudget) {
+      const remaining = budget - cost.perMonth;
+      html += `<strong style="color:var(--green)">${fmtUsd(cost.perMonth)}/mo</strong> of $${budget} budget — <strong>${fmtUsd(remaining)}</strong> headroom.`;
+    } else {
+      html += `<strong style="color:var(--red)">${fmtUsd(cost.perMonth)}/mo</strong> exceeds $${budget} budget by <strong>${fmtUsd(cost.perMonth - budget)}</strong>!`;
+      // Find cheapest model that fits budget
+      let cheapIdx = -1;
+      for (let i = 0; i < MODELS.length; i++) {
+        if (calcCost(MODELS[i], ctx, rph, h, d).perMonth <= budget) { cheapIdx = i; break; }
+      }
+      if (cheapIdx >= 0) {
+        const alt = MODELS[cheapIdx];
+        html += `<br><strong>To stay within $${budget}/mo:</strong> use <strong style="color:${alt.c}">${alt.n}</strong> (quality ${alt.q}) at ${fmtUsd(calcCost(alt, ctx, rph, h, d).perMonth)}/mo.`;
+      } else {
+        html += `<br><strong>No model fits $${budget}/mo at this pace.</strong> Reduce reqs/hour or context size.`;
+      }
+    }
+  } else {
+    // SUBSCRIPTION MODE: token-based recommendation (existing logic)
+    const as = calcSafe(am, ctx, h, d, bW, bK);
+    const ar = calcReality(am, ctx, rph, h, d, bW, bK);
+    const mins = as.perHour >= 1 ? Math.round(60 / as.perHour) : null;
+
+    html = `<strong>${label} for ${h}h/day, ${d}d/week:</strong> <strong style="color:${am.c}">${am.n}</strong> (quality ${am.q}/100).
+      Safe speed limit: <strong style="color:var(--green)">${as.perHour.toFixed(1)} reqs/hour</strong> (1 per ${mins || '>60'} min).
+      Per day: <strong>${as.perDay}</strong>. Per week: <strong>${as.perWeek}</strong>.
+      Bottleneck: <strong>${as.bottleneck}</strong>.`;
+
+    html += `<br><br><strong style="color:var(--accent)">⏱ Reality check at your pace (${rph} reqs/hour):</strong> `;
+    if (ar.windowOk) {
+      html += `Your 5hr window lasts <strong style="color:var(--green)">${ar.hoursToFillWindow.toFixed(1)}h</strong> — you'll survive the full window. `;
+    } else {
+      html += `Your 5hr window runs out in <strong style="color:var(--red)">${ar.hoursToFillWindow < 1 ? Math.round(ar.hoursToFillWindow * 60) + ' minutes' : ar.hoursToFillWindow.toFixed(1) + 'h'}</strong> — you'll hit the limit before it resets! `;
+    }
+    if (ar.weeklyOk) {
+      html += `Weekly cap: using <strong style="color:var(--green)">${Math.round(ar.weeklyPct * 100)}%</strong> — safe.`;
+    } else {
+      html += `Weekly cap: <strong style="color:var(--red)">${Math.round(ar.weeklyPct * 100)}%</strong> — you'll run out by day ${ar.daysToFillWeek.toFixed(1)}!`;
+    }
+
+    if (!ar.overallOk) {
+      let safeModelIdx = -1;
+      for (let i = 0; i < MODELS.length; i++) {
+        const r = calcReality(MODELS[i], ctx, rph, h, d, bW, bK);
+        if (r.overallOk) { safeModelIdx = i; break; }
+      }
+      if (safeModelIdx >= 0) {
+        html += `<br><strong>To sustain ${rph} reqs/hour:</strong> switch to <strong style="color:${MODELS[safeModelIdx].c}">${MODELS[safeModelIdx].n}</strong> (quality ${MODELS[safeModelIdx].q}) — window lasts ${calcReality(MODELS[safeModelIdx], ctx, rph, h, d, bW, bK).hoursToFillWindow.toFixed(1)}h.`;
+      } else {
+        html += `<br><strong>No model can sustain ${rph} reqs/hour at this schedule.</strong> Reduce requests/hour or hours/day.`;
+      }
+    }
+  }
+
+  $(CONFIG.outputIds.recommendation).innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════
+// MULTI-MODEL STRATEGY — Agent team pattern.
+// Assigns the best model per role that fits within limits.
+// ═══════════════════════════════════════════════════════
+
+// Roles define how requests are distributed across an agent team.
+// pct = fraction of total rph allocated to this role.
+// preference: 'fixed' uses the selected/recommended model,
+// 'best' tries highest quality, 'mid' tries middle, 'cheapest' tries from bottom.
+// EXECUTOR IS FIRST — it's the primary model the user selected.
+const ROLES = [
+  { id:'coding',    name:'Main Executor',            pct:0.55, preference:'fixed',
+    desc:'Primary coding agent — feature dev, refactoring, debugging, orchestration' },
+  { id:'planning',  name:'Planning & Architecture',  pct:0.10, preference:'best',
+    desc:'Complex design decisions, arc42 docs, system design' },
+  { id:'review',    name:'Code Review & Analysis',   pct:0.15, preference:'mid',
+    desc:'PR reviews, code analysis, test generation' },
+  { id:'utility',   name:'Utility Sub-Agents',       pct:0.20, preference:'cheapest',
+    desc:'Linting, formatting, summarizing, translating, lookups' },
+];
+
+// Find the best model assignment per role that keeps total within both limits.
+// activeIdx = the selected or auto-recommended model, used for 'fixed' roles.
+function calcStrategy(activeIdx, ctx, rph, h, d, bW, bK) {
+
+  // Try assigning models to roles, starting with the best possible per preference.
+  // Then verify the weighted mix fits within both limits.
+  function tryAssignment(assignments) {
+    // Weighted tokens per request across all roles
+    let weightedTok = 0;
+    for (let r = 0; r < ROLES.length; r++) {
+      weightedTok += ROLES[r].pct * tokPerReq(MODELS[assignments[r]], ctx);
+    }
+
+    // Check window: at rph, does the mix survive 5 hours?
+    const tokPerHour = rph * weightedTok;
+    const hoursToFill = bW / tokPerHour;
+    const windowOk = hoursToFill >= 5;
+
+    // Check weekly: total burn across the week
+    const tokPerWeek = tokPerHour * h * d;
+    const weeklyPct = tokPerWeek / bK;
+    const weeklyOk = weeklyPct <= 1.0;
+
+    // Weighted quality
+    let weightedQuality = 0;
+    for (let r = 0; r < ROLES.length; r++) {
+      weightedQuality += ROLES[r].pct * MODELS[assignments[r]].q;
+    }
+
+    return {
+      assignments, weightedTok, tokPerHour, hoursToFill,
+      windowOk, weeklyPct, weeklyOk,
+      weightedQuality: Math.round(weightedQuality),
+      overallOk: windowOk && weeklyOk,
+    };
+  }
+
+  // Build initial assignment per preference
+  function initialAssignment() {
+    const a = [];
+    for (const role of ROLES) {
+      if (role.preference === 'fixed')    a.push(activeIdx); // use selected/recommended model
+      else if (role.preference === 'best')     a.push(0);
+      else if (role.preference === 'cheapest') a.push(MODELS.length - 1);
+      else if (role.preference === 'mid')  a.push(Math.floor(MODELS.length / 2));
+      else a.push(Math.floor(MODELS.length / 2));
+    }
+    return a;
+  }
+
+  // Greedy optimizer: start with best possible, downgrade the most expensive
+  // role until the mix fits within limits. NEVER downgrade 'fixed' roles.
+  let assign = initialAssignment();
+  let result = tryAssignment(assign);
+
+  // If already fits, try upgrading non-fixed roles to get better quality
+  if (result.overallOk) {
+    for (let pass = 0; pass < 3; pass++) {
+      for (let r = 0; r < ROLES.length; r++) {
+        if (ROLES[r].preference === 'fixed') continue; // don't touch executor
+        if (assign[r] > 0) {
+          const upgraded = [...assign];
+          upgraded[r] = assign[r] - 1;
+          const test = tryAssignment(upgraded);
+          if (test.overallOk && test.weightedQuality > result.weightedQuality) {
+            assign = upgraded;
+            result = test;
+          }
+        }
+      }
+    }
+  } else {
+    // Doesn't fit — downgrade most expensive NON-FIXED roles until it does
+    const maxIter = MODELS.length * ROLES.length;
+    for (let iter = 0; iter < maxIter && !result.overallOk; iter++) {
+      let worstRole = -1;
+      let worstTok = 0;
+      for (let r = 0; r < ROLES.length; r++) {
+        if (ROLES[r].preference === 'fixed') continue; // never downgrade executor
+        if (assign[r] < MODELS.length - 1) {
+          const t = tokPerReq(MODELS[assign[r]], ctx) * ROLES[r].pct;
+          if (t > worstTok) { worstTok = t; worstRole = r; }
+        }
+      }
+      if (worstRole === -1) break;
+      assign[worstRole]++;
+      result = tryAssignment(assign);
+    }
+  }
+
+  return result;
+}
+
+function renderStrategy(inputs, activeIdx) {
+  const { h, d, rph, ctx, bW, bK } = inputs;
+  const ids = CONFIG.outputIds;
+  const result = calcStrategy(activeIdx, ctx, rph, h, d, bW, bK);
+
+  // Pill status
+  const pillEl = $(ids.stratPill);
+  if (result.overallOk) {
+    pillEl.className = 'pill pg';
+    pillEl.textContent = '✓ FITS';
+  } else {
+    pillEl.className = 'pill pr';
+    pillEl.textContent = '✗ EXCEEDS';
+  }
+
+  // Build role cards
+  let rolesHtml = '<div class="strat-roles">';
+  for (let r = 0; r < ROLES.length; r++) {
+    const role = ROLES[r];
+    const m = MODELS[result.assignments[r]];
+    const roleRph = Math.round(rph * role.pct * 10) / 10;
+    const isExecutor = role.preference === 'fixed';
+    const execTag = isExecutor ? `<span style="font-family:var(--mono);font-size:.48rem;font-weight:700;background:var(--accentD);color:var(--accent);border:1px solid var(--accentB);padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:middle">PRIMARY</span>` : '';
+    rolesHtml += `
+      <div class="strat-role${isExecutor ? ' active' : ''}">
+        <div class="strat-role-head">
+          <span class="strat-role-name">${role.name}${execTag}</span>
+          <span class="strat-role-pct">${Math.round(role.pct * 100)}%</span>
+        </div>
+        <div class="strat-role-model">
+          <span class="strat-role-dot" style="background:${m.c}"></span>${m.n}
+        </div>
+        <div class="strat-role-note">${role.desc}</div>
+        <div class="strat-role-note" style="margin-top:3px;color:var(--muted)">~${roleRph} reqs/hr · ${fmtK(tokPerReq(m, ctx))} tok/req</div>
+      </div>`;
+  }
+  rolesHtml += '</div>';
+
+  // Model mix bar
+  let barHtml = '<div class="strat-bar">';
+  let legendHtml = '<div class="strat-bar-legend">';
+  const seen = new Set();
+  for (let r = 0; r < ROLES.length; r++) {
+    const m = MODELS[result.assignments[r]];
+    barHtml += `<div style="width:${ROLES[r].pct * 100}%;background:${m.c}" title="${m.n}: ${Math.round(ROLES[r].pct * 100)}%"></div>`;
+    const key = result.assignments[r];
+    if (!seen.has(key)) {
+      seen.add(key);
+      legendHtml += `<span><span class="dot" style="background:${m.c}"></span>${m.n}</span>`;
+    }
+  }
+  barHtml += '</div>';
+  legendHtml += '</div>';
+
+  // Summary
+  const wh = result.hoursToFill;
+  const whColor = wh >= 5 ? 'var(--green)' : wh >= 2 ? 'var(--yellow)' : 'var(--red)';
+  const wkColor = result.weeklyPct <= 0.80 ? 'var(--green)' : result.weeklyPct <= 1.0 ? 'var(--yellow)' : 'var(--red)';
+
+  let summaryHtml = `<div class="strat-summary">
+    <strong>Blended quality: ${result.weightedQuality}/100</strong> ·
+    Avg ${fmtK(result.weightedTok)} tok/req ·
+    ${fmtK(result.tokPerHour)}/hr at ${rph} reqs/hr<br>
+    5hr window: <strong style="color:${whColor}">${wh >= 1 ? wh.toFixed(1) + 'h' : Math.round(wh * 60) + 'min'}</strong> to fill
+    ${wh >= 5 ? '✓' : wh >= 2 ? '⚠' : '✗'} ·
+    Weekly: <strong style="color:${wkColor}">${Math.round(result.weeklyPct * 100)}%</strong> of cap
+    ${result.weeklyOk ? '✓' : '✗'}`;
+
+  if (result.overallOk) {
+    // Compare to single-model recommendation
+    let singleBest = MODELS.length - 1;
+    for (let i = 0; i < MODELS.length; i++) {
+      const r2 = calcReality(MODELS[i], ctx, rph, h, d, bW, bK);
+      if (r2.windowOk && r2.weeklyOk) { singleBest = i; break; }
+    }
+    const singleQ = MODELS[singleBest].q;
+    const qualityGain = result.weightedQuality - singleQ;
+    if (qualityGain > 0) {
+      summaryHtml += `<br><br><strong style="color:var(--green)">+${qualityGain} quality points</strong> vs single-model (${MODELS[singleBest].n} at q${singleQ}). The multi-model strategy lets you use higher-quality models for planning & review while staying within limits.`;
+    } else {
+      summaryHtml += `<br><br>Same quality as single-model. Your pace is fast enough that there's no room to upgrade individual roles.`;
+    }
+  } else {
+    summaryHtml += `<br><br><strong style="color:var(--red)">Even the optimal mix exceeds your limits at ${rph} reqs/hr.</strong> Reduce request rate or increase budget.`;
+  }
+  summaryHtml += '</div>';
+
+  $(ids.stratBody).innerHTML = rolesHtml + barHtml + legendHtml + summaryHtml;
+}
+
+// ═══════════════════════════════════════════════════════
+// MAIN RENDER — Orchestrator. Calls sub-renderers.
+// ═══════════════════════════════════════════════════════
+
+function render() {
+  const inputs   = getInputs();
+  const activeIdx = findBestModel(inputs.h, inputs.d, inputs.rph, inputs.ctx, inputs.bW, inputs.bK);
+
+  // Compute auto-recommended index (ignoring dropdown selection) for ★ marking
+  const plan = getActivePlan();
+  let autoIdx = MODELS.length - 1;
+  if (plan.isAPI) {
+    for (let i = 0; i < MODELS.length; i++) {
+      if (calcCost(MODELS[i], inputs.ctx, inputs.rph, inputs.h, inputs.d).perMonth <= inputs.budget) { autoIdx = i; break; }
+    }
+  } else {
+    for (let i = 0; i < MODELS.length; i++) {
+      const r = calcReality(MODELS[i], inputs.ctx, inputs.rph, inputs.h, inputs.d, inputs.bW, inputs.bK);
+      if (r.windowOk && r.weeklyOk) { autoIdx = i; break; }
+    }
+  }
+  updateSelectorLabels(autoIdx);
+
+  renderGauges(inputs, activeIdx);
+  renderCost(inputs, activeIdx);
+  renderTable(inputs, activeIdx);
+  renderRecommendation(inputs, activeIdx);
+  renderStrategy(inputs, activeIdx);
+}
+
+// ═══════════════════════════════════════════════════════
+// RESET — Restore all inputs to plan defaults + auto model
+// ═══════════════════════════════════════════════════════
+
+function resetDefaults() {
+  const plan = getActivePlan();
+  const ids = CONFIG.inputIds;
+  const out = CONFIG.outputIds;
+  // Reset all inputs to the CURRENT plan's defaults (don't change the plan itself)
+  $(ids.h).value   = plan.defaultH;   $(ids.hVal).textContent   = plan.defaultH + 'h';
+  $(ids.d).value   = plan.defaultD;   $(ids.dVal).textContent   = plan.defaultD + 'd';
+  $(ids.rph).value = plan.defaultRph; $(ids.rphVal).textContent = plan.defaultRph;
+  $(ids.ctx).value = plan.defaultCtx; $(ids.ctxVal).textContent = fmtK(plan.defaultCtx);
+  $(ids.bW).value  = plan.window5h;
+  $(ids.bK).value  = plan.weeklyCap;
+  $(ids.budget).value = plan.defaultBudget || 100;
+  $(out.modelSelect).value = '-1';
+  updatePlanUI();
+  render();
+}
+
+// ═══════════════════════════════════════════════════════
+// PLAN SELECTOR — Populate + handle plan changes
+// ═══════════════════════════════════════════════════════
+
+function populatePlanSelector() {
+  const sel = $(CONFIG.outputIds.planSelect);
+  PLANS.forEach((p, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = p.badge;
+    sel.appendChild(opt);
+  });
+  sel.value = DEFAULT_PLAN_IDX;
+}
+
+function getActivePlan() {
+  const val = $(CONFIG.outputIds.planSelect).value;
+  const idx = val !== '' && val !== null ? parseInt(val) : DEFAULT_PLAN_IDX;
+  return PLANS[idx >= 0 && idx < PLANS.length ? idx : DEFAULT_PLAN_IDX];
+}
+
+function onPlanChange() {
+  const plan = getActivePlan();
+  const ids = CONFIG.inputIds;
+  const out = CONFIG.outputIds;
+  // Apply all plan-specific defaults
+  $(ids.h).value   = plan.defaultH;   $(ids.hVal).textContent   = plan.defaultH + 'h';
+  $(ids.d).value   = plan.defaultD;   $(ids.dVal).textContent   = plan.defaultD + 'd';
+  $(ids.rph).value = plan.defaultRph; $(ids.rphVal).textContent = plan.defaultRph;
+  $(ids.ctx).value = plan.defaultCtx; $(ids.ctxVal).textContent = fmtK(plan.defaultCtx);
+  $(ids.bW).value  = plan.window5h;
+  $(ids.bK).value  = plan.weeklyCap;
+  // Toggle token inputs vs budget input
+  const isAPI = !!plan.isAPI;
+  $(out.ccWin).style.display    = isAPI ? 'none' : '';
+  $(out.ccWk).style.display     = isAPI ? 'none' : '';
+  $(out.ccBudget).style.display = isAPI ? '' : 'none';
+  if (isAPI && plan.defaultBudget) {
+    $(ids.budget).value = plan.defaultBudget;
+  }
+  // Reset model selector to auto
+  $(out.modelSelect).value = '-1';
+  updatePlanUI();
+  render();
+}
+
+function updatePlanUI() {
+  const plan = getActivePlan();
+  const out = CONFIG.outputIds;
+  if (plan.isAPI) {
+    $(out.introText).innerHTML = `<strong>API Pay-As-You-Go</strong> — no token quotas, no 5-hour window, no weekly cap. You pay per token at API rates.
+      Set your <strong>monthly budget</strong> and the planner shows how much you can use.
+      Opus: $5/$25, Sonnet: $3/$15, Haiku: $1/$5 per MTok (input/output). Prompt caching can reduce costs by up to 90%.`;
+  } else {
+    $(out.introText).innerHTML = `Your <strong>${plan.name}</strong> plan (${plan.price}) has <strong>two independent limits</strong>: a <strong>5-hour rolling window</strong> (${plan.msgs5h} messages, ~${fmtK(plan.window5h)} tokens) and a <strong>weekly cap</strong> (~${fmtM(plan.weeklyCap)} tokens).
+      The planner calculates safe request rates per model at an <strong>80% safety margin</strong>.
+      <strong>Green</strong> = safe. <strong>Red</strong> = will hit limits. Hover <strong style="background:var(--border);border-radius:50%;width:13px;height:13px;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--dim)">?</strong> for help.
+      ${!plan.hasClaudeCode ? '<br><em style="color:var(--red)">Note: This plan does not include Claude Code.</em>' : ''}`;
+  }
+  $(out.hintWin).textContent = `~${fmtK(plan.window5h)} ${plan.name}`;
+  $(out.hintWk).textContent = `~${fmtM(plan.weeklyCap)} ${plan.name}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// MODEL SELECTOR — Populate dropdown from MODELS array
+// ═══════════════════════════════════════════════════════
+
+function populateModelSelector() {
+  const sel = $(CONFIG.outputIds.modelSelect);
+  MODELS.forEach((m, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${m.n} (q${m.q})`;
+    sel.appendChild(opt);
+  });
+}
+
+// Dynamically update dropdown labels: ★ on auto-recommended
+function updateSelectorLabels(autoIdx) {
+  const sel = $(CONFIG.outputIds.modelSelect);
+  const opts = sel.options;
+  for (let i = 1; i < opts.length; i++) {
+    const mi = i - 1;
+    const m = MODELS[mi];
+    const star = mi === autoIdx ? ' ★' : '';
+    opts[i].textContent = `${m.n}${star} (q${m.q})`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// EVENT BINDING — Wire up inputs → render
+// ═══════════════════════════════════════════════════════
+
+function bindEvents() {
+  const ids = CONFIG.inputIds;
+  const out = CONFIG.outputIds;
+
+  $(ids.h).oninput   = e => { $(ids.hVal).textContent   = e.target.value + 'h'; render(); };
+  $(ids.d).oninput   = e => { $(ids.dVal).textContent   = e.target.value + 'd'; render(); };
+  $(ids.rph).oninput = e => { $(ids.rphVal).textContent = e.target.value;        render(); };
+  $(ids.ctx).oninput = e => { $(ids.ctxVal).textContent = fmtK(parseInt(e.target.value) || 0); render(); };
+  $(ids.bW).oninput  = render;
+  $(ids.bK).oninput  = render;
+  $(ids.budget).oninput = render;
+  $(out.resetBtn).onclick     = resetDefaults;
+  $(out.modelSelect).onchange = render;
+  $(out.planSelect).onchange  = onPlanChange;
+}
+
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+
+populatePlanSelector();
+populateModelSelector();
+updatePlanUI();
+bindEvents();
+render();
+</script>
+</body>
+</html>
