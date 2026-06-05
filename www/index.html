@@ -288,7 +288,7 @@ code{font-family:var(--mono);font-size:.62rem;background:var(--raised);padding:1
 
     <div class="footer ai d5">
       <div style="margin-bottom:10px">
-        Data last verified: April 10, 2026 ·
+        Data last verified: June 5, 2026 ·
         Plans: <a href="https://claude.ai/pricing" style="color:var(--accent)">claude.ai</a> ·
         API: <a href="https://platform.claude.com/docs/en/about-claude/pricing" style="color:var(--accent)">platform.claude.com</a> ·
         Models: Anthropic docs, Artificial Analysis, community tools.
@@ -340,11 +340,11 @@ code{font-family:var(--mono);font-size:.62rem;background:var(--raised);padding:1
       <div class="sb-title">Work Schedule</div>
       <div class="sb-card">
         <label>Hours / Day <span class="sb-info">?<span class="tip-text">How many hours per day you actively use Claude. More hours = more daily requests but also more weekly token burn.</span></span></label>
-        <div class="sb-cr"><input type="range" id="sl-h" min="1" max="24" step="1" value="10"><div class="sb-cv" id="v-h">10h</div></div>
+        <div class="sb-cr"><input type="range" id="sl-h" min="1" max="24" step="1" value="8"><div class="sb-cv" id="v-h">8h</div></div>
       </div>
       <div class="sb-card">
         <label>Days / Week <span class="sb-info">?<span class="tip-text">How many days per week you use Claude. More days = tighter weekly budget per day.</span></span></label>
-        <div class="sb-cr"><input type="range" id="sl-d" min="1" max="7" step="1" value="6"><div class="sb-cv" id="v-d">6d</div></div>
+        <div class="sb-cr"><input type="range" id="sl-d" min="1" max="7" step="1" value="7"><div class="sb-cv" id="v-d">7d</div></div>
       </div>
       <div class="sb-card">
         <label>Reqs / Hour <span class="sb-info">?<span class="tip-text">Your actual request pace during active coding. Normal: 8–15. Intense debugging bursts: 20–30+. This drives the "Fill" column and gauge calculations.</span></span></label>
@@ -357,19 +357,19 @@ code{font-family:var(--mono);font-size:.62rem;background:var(--raised);padding:1
     <div class="sb-section">
       <div class="sb-title">Token Settings</div>
       <div class="sb-card">
-        <label>Context / Request <span class="sb-info">?<span class="tip-text">Extra input tokens per request from conversation history, loaded files, and tool results. Fresh session: 5–20K. Mid-session: 20–80K. Large project: 80K–1M. Opus/Sonnet 4.6 support up to 1M context.</span></span></label>
-        <div class="sb-cr"><input type="range" id="sl-ctx" min="0" max="1000000" step="500" value="20000"><div class="sb-cv" id="v-ctx">20K</div></div>
+        <label>Context / Request <span class="sb-info">?<span class="tip-text">Extra input tokens per request from conversation history, loaded files, and tool results. Fresh session: 5–20K. Mid-session: 20–80K. Large project: 80K–1M. Opus 4.6+ and Sonnet 4.6 support a 1M-token context window at standard pricing.</span></span></label>
+        <div class="sb-cr"><input type="range" id="sl-ctx" min="0" max="1000000" step="500" value="350000"><div class="sb-cv" id="v-ctx">350K</div></div>
         <div class="sb-hint">Fresh: 5–20K · Mid: 20–80K · Large: 80K–1M</div>
       </div>
       <div class="sb-card" id="cc-win">
         <label>5-Hour Window <span class="sb-info">?<span class="tip-text">Token budget per rolling 5-hour window. Resets 5h after your first message. Defaults change with plan. Adjust based on /context in Claude Code.</span></span></label>
-        <div class="sb-tiw"><input type="number" class="sb-ti" id="t-win" value="9000000" min="10000" max="500000000" step="10000"><span class="sb-tiu">tok</span></div>
-        <div class="sb-hint" id="hint-win">~9.00M Max 20x</div>
+        <div class="sb-tiw"><input type="number" class="sb-ti" id="t-win" value="40000000" min="10000" max="500000000" step="10000"><span class="sb-tiu">tok</span></div>
+        <div class="sb-hint" id="hint-win">~40.0M Max 20x</div>
       </div>
       <div class="sb-card" id="cc-wk">
         <label>Weekly Cap <span class="sb-info">?<span class="tip-text">Total token budget for the week. A separate limit — heavy daily use drains this even if you never fill a single window.</span></span></label>
-        <div class="sb-tiw"><input type="number" class="sb-ti" id="t-wk" value="90000000" min="100000" max="1000000000" step="100000"><span class="sb-tiu">tok</span></div>
-        <div class="sb-hint" id="hint-wk">~90.00M Max 20x</div>
+        <div class="sb-tiw"><input type="number" class="sb-ti" id="t-wk" value="600000000" min="100000" max="1000000000" step="100000"><span class="sb-tiu">tok</span></div>
+        <div class="sb-hint" id="hint-wk">~600.00M Max 20x</div>
       </div>
       <div class="sb-card" id="cc-budget" style="display:none">
         <label>Monthly Budget <span class="sb-info">?<span class="tip-text">Your monthly spending limit for API usage. No token quotas — you pay per token. Prompt caching can reduce costs by up to 90%.</span></span></label>
@@ -465,20 +465,28 @@ const CONFIG = {
 // MODEL DATA — Estimated token costs per request by model and effort level.
 // Based on Anthropic documentation and public benchmarks.
 // These are heuristic approximations; actual values vary by task and context.
+// Current generation (June 2026): Opus 4.8 (flagship, launched May 28 2026),
+// Sonnet 4.6, Haiku 4.5. Opus 4.7/4.6 share Opus pricing and remain selectable.
+// NOTE: Opus 4.7 and later use a new tokenizer that can emit up to ~35% more
+// tokens for the same text — Opus token estimates below reflect that inflation,
+// so a 4.6→4.8 migration costs more per request even at identical per-token rates.
 // ═══════════════════════════════════════════════════════
 
 const MODELS = [
-  { n:"Opus 4.6 · max",      e:"max",    q:100, c:"#dc2626", fam:"opus",   th:50000, vi:4000, ii:8000,  nt:"No constraint on thinking. Opus only. Reserved for hardest problems." },
-  { n:"Opus 4.6 · high",     e:"high",   q:95,  c:"#ef4444", fam:"opus",   th:25000, vi:3500, ii:7000,  nt:"Deep thinking almost always. Architecture & complex debugging." },
+  { n:"Opus 4.8 · max",      e:"max",    q:100, c:"#dc2626", fam:"opus",   th:67000, vi:5400, ii:10800, nt:"No constraint on thinking. Opus only. Reserved for hardest problems. New tokenizer (~35% more tokens vs 4.6)." },
+  { n:"Opus 4.8 · high",     e:"high",   q:96,  c:"#ef4444", fam:"opus",   th:34000, vi:4700, ii:9500,  nt:"Deep thinking almost always. Architecture & complex debugging." },
   { n:"Sonnet 4.6 · high",   e:"high",   q:93,  c:"#2563eb", fam:"sonnet", th:28000, vi:3000, ii:6500,  nt:"Near-Opus quality. More verbose thinking than Opus at high effort." },
-  { n:"Opus 4.6 · medium",   e:"medium", q:85,  c:"#f87171", fam:"opus",   th:8000,  vi:3000, ii:6000,  nt:"Claude Code default (Max plan). Thinks when needed, skips when not." },
+  { n:"Opus 4.8 · medium",   e:"medium", q:86,  c:"#f87171", fam:"opus",   th:11000, vi:4000, ii:8100,  nt:"Claude Code default (Max plan). Thinks when needed, skips when not." },
   { n:"Sonnet 4.6 · medium", e:"medium", q:82,  c:"#3b82f6", fam:"sonnet", th:5000,  vi:2500, ii:5500,  nt:"Anthropic recommended for most tasks. Efficient on budget." },
-  { n:"Opus 4.6 · low",      e:"low",    q:70,  c:"#fca5a5", fam:"opus",   th:1000,  vi:2000, ii:5000,  nt:"Skips thinking. Fast for simple tasks." },
+  { n:"Opus 4.8 · low",      e:"low",    q:71,  c:"#fca5a5", fam:"opus",   th:1400,  vi:2700, ii:6800,  nt:"Skips thinking. Fast for simple tasks." },
   { n:"Sonnet 4.6 · low",    e:"low",    q:68,  c:"#60a5fa", fam:"sonnet", th:800,   vi:1800, ii:4500,  nt:"Quick edits, formatting. Very light on budget." },
   { n:"Haiku 4.5",           e:"default",q:55,  c:"#16a34a", fam:"haiku",  th:1000,  vi:1500, ii:3500,  nt:"Fastest & cheapest. Lookups, simple generation." },
 ];
 
-// API pricing per model family ($/MTok) — see platform.claude.com
+// API pricing per model family ($/MTok base rates) — verified against
+// platform.claude.com/docs/en/about-claude/pricing (June 2026).
+// Opus 4.8/4.7/4.6/4.5 all bill $5/$25. Opus 4.8 Fast Mode = $10/$50 (research preview).
+// Prompt-cache reads = 0.1x input (~90% off); Batch API = 50% off both directions.
 const API_PRICING = {
   opus:   { input: 5,  output: 25 },
   sonnet: { input: 3,  output: 15 },
@@ -489,36 +497,43 @@ const API_PRICING = {
 // PLAN DATA — Estimated token budgets and defaults per plan.
 // Anthropic does not publish exact token quotas for consumer plans.
 // All values are heuristic estimates. Users should calibrate via /stats.
+// 2026 mechanics: every paid plan has an "extra usage" toggle (continue at API
+// rates past your limit, with a self-set monthly cap). Max plans carry a second,
+// Sonnet-only weekly cap on top of the all-models cap. Weekday peak hours
+// (~5–11am PT) burn the 5-hour window faster (community-reported ~1.3–1.5x).
+// CALIBRATION: budgets are anchored to a real Max 20x /stats reading (40M per
+// 5-hour window, 600M weekly). Lower tiers derive from Anthropic's published
+// multipliers — Pro = 1x, Max 5x = 5x Pro, Max 20x = 20x Pro.
 // ═══════════════════════════════════════════════════════
 
 const PLANS = [
   // Per-plan defaults reflect typical usage patterns.
   { id:'free',  name:'Free',     price:'$0',      priceNum:0,
-    window5h:300000,    weeklyCap:2000000,   defaultCtx:500,
+    window5h:1000000,   weeklyCap:10000000,  defaultCtx:500,
     defaultH:2, defaultD:5, defaultRph:3,
     msgs5h:'varies', defaultEffort:'high', hasClaudeCode:false, hasOpus:false,
     badge:'FREE — $0', note:'Limited. ~10-50 msgs/5hr depending on length. No Claude Code.' },
   { id:'pro',   name:'Pro',      price:'$20/mo',  priceNum:20,
-    window5h:450000,    weeklyCap:4500000,   defaultCtx:3000,
+    window5h:2000000,   weeklyCap:30000000,  defaultCtx:3000,
     defaultH:6, defaultD:5, defaultRph:4,
     msgs5h:'~45', defaultEffort:'medium', hasClaudeCode:true, hasOpus:true,
-    badge:'PRO — $20/mo', note:'~45 msgs/5hr. Claude Code included. Weekly cap applies.' },
+    badge:'PRO — $20/mo', note:'~45 msgs/5hr. Claude Code included. Weekly cap applies. Extra-usage toggle continues at API rates past the cap. Peak hours (~5–11am PT) burn faster.' },
   { id:'max5',  name:'Max 5x',   price:'$100/mo', priceNum:100,
-    window5h:2250000,   weeklyCap:22500000,  defaultCtx:20000,
+    window5h:10000000,  weeklyCap:150000000, defaultCtx:20000,
     defaultH:8, defaultD:5, defaultRph:10,
     msgs5h:'~225', defaultEffort:'medium', hasClaudeCode:true, hasOpus:true,
-    badge:'MAX 5x — $100/mo', note:'~225 msgs/5hr. Priority access. Agent Teams.' },
+    badge:'MAX 5x — $100/mo', note:'~225 msgs/5hr. Priority access. Agent Teams. Two weekly caps (all-models + Sonnet-only). Extra-usage toggle past the cap. Peak hours (~5–11am PT) burn faster.' },
   { id:'max20', name:'Max 20x',  price:'$200/mo', priceNum:200,
-    window5h:9000000,   weeklyCap:90000000,  defaultCtx:20000,
-    defaultH:10, defaultD:6, defaultRph:15,
+    window5h:40000000,  weeklyCap:600000000, defaultCtx:350000,
+    defaultH:8, defaultD:7, defaultRph:15,
     msgs5h:'~900', defaultEffort:'medium', hasClaudeCode:true, hasOpus:true,
-    badge:'MAX 20x — $200/mo', note:'~900 msgs/5hr. Most headroom. Agent Teams.' },
+    badge:'MAX 20x — $200/mo', note:'~900 msgs/5hr. Most headroom. Agent Teams. Two weekly caps (all-models + Sonnet-only). Extra-usage toggle past the cap. Peak hours (~5–11am PT) burn faster.' },
   { id:'api',   name:'API',      price:'Pay-per-token', priceNum:0,
     window5h:999999999, weeklyCap:999999999, defaultCtx:20000,
     defaultH:8, defaultD:5, defaultRph:10,
     isAPI:true, defaultBudget:100,
     msgs5h:'unlimited', defaultEffort:'high', hasClaudeCode:true, hasOpus:true,
-    badge:'API — Pay-per-token', note:'No token limits. Pay per token. Opus $5/$25, Sonnet $3/$15, Haiku $1/$5 per MTok.' },
+    badge:'API — Pay-per-token', note:'No token limits. Pay per token. Opus $5/$25, Sonnet $3/$15, Haiku $1/$5 per MTok. Opus 4.8 Fast Mode $10/$50. Prompt caching cuts cached input ~90%; Batch API 50% off.' },
 ];
 
 const DEFAULT_PLAN_IDX = 3; // Max 20x
@@ -1240,6 +1255,7 @@ function updatePlanUI() {
     $(out.introText).innerHTML = `Your <strong>${plan.name}</strong> plan (${plan.price}) has <strong>two independent limits</strong>: a <strong>5-hour rolling window</strong> (${plan.msgs5h} messages, ~${fmtK(plan.window5h)} tokens) and a <strong>weekly cap</strong> (~${fmtM(plan.weeklyCap)} tokens).
       The planner calculates safe request rates per model at an <strong>80% safety margin</strong>.
       <strong>Green</strong> = safe. <strong>Red</strong> = will hit limits. Hover <strong style="background:var(--border);border-radius:50%;width:13px;height:13px;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--dim)">?</strong> for help.
+      ${plan.hasClaudeCode ? '<br><em style="color:var(--muted)">Tip: the <strong>extra-usage</strong> toggle lets you keep going past the cap at API rates, with a monthly limit you set.</em>' : ''}
       ${!plan.hasClaudeCode ? '<br><em style="color:var(--red)">Note: This plan does not include Claude Code.</em>' : ''}`;
   }
   $(out.hintWin).textContent = `~${fmtK(plan.window5h)} ${plan.name}`;
