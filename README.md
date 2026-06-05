@@ -11,6 +11,8 @@ Clausage is a client-side planning tool that helps you find the optimal combinat
 
 ![The preview of Clausage](preview.png)
 
+Click here to access the [Clausage website tool](https://h2nguyen.github.io/Clausage/www/).
+
 ## Features
 
 - **5 plan profiles** — Free, Pro, Max 5x, Max 20x, and API pay-as-you-go, each with realistic defaults
