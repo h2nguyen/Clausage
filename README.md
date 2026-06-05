@@ -9,6 +9,8 @@ Clausage is a client-side planning tool that helps you find the optimal combinat
 - **Am I getting value for money?** — Compare your subscription cost against API pay-as-you-go pricing.
 - **Can I be smarter about it?** — Explore a multi-model agent team strategy that maximizes quality within your token budget.
 
+![The preview of Clausage](preview.png)
+
 ## Features
 
 - **5 plan profiles** — Free, Pro, Max 5x, Max 20x, and API pay-as-you-go, each with realistic defaults
