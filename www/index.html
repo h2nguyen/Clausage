@@ -300,18 +300,9 @@ code{font-family:var(--mono);font-size:.62rem;background:var(--raised);padding:1
             This tool is provided for <strong>informational and planning purposes only</strong>.
             All calculations are based on heuristic estimates and publicly available information.
             Token budgets, plan limits, and cost projections are approximations — Anthropic does not publish exact token quotas for subscription plans.
-            Actual usage may differ significantly depending on task complexity, conversation length, model behavior, prompt caching, and other factors.
-            <strong>No guarantee is made regarding the accuracy, completeness, or reliability of the results.</strong>
-            This tool is not affiliated with, endorsed by, or officially supported by Anthropic.
+            <strong>No guarantee is made regarding the accuracy, completeness, or currency of the results</strong> — standards and tools evolve.
+            This tool is independent and is not affiliated with, endorsed by, or officially supported by Anthropic or any other company mentioned.
             The author accepts no liability for decisions made based on these calculations.
-          </span>
-        </span>
-        <span class="footer-sep">·</span>
-        <span class="footer-item">
-          <span class="footer-label">Imprint</span>
-          <span class="footer-popup" id="imprint-popup">
-            <strong>Imprint</strong> (§5 DDG)<br>
-            <span id="pii-content"></span>
           </span>
         </span>
         <span class="footer-sep">·</span>
@@ -320,11 +311,10 @@ code{font-family:var(--mono);font-size:.62rem;background:var(--raised);padding:1
           <span class="footer-popup footer-popup-right">
             <strong>Datenschutzerklärung</strong> (Privacy Policy)<br><br>
             This website does not collect, store, or process any personal data.
-            No cookies are used. No analytics or tracking tools are employed.
-            All calculations are performed entirely in your browser (client-side JavaScript); no data is transmitted to any server.
-            Hosted on <strong>GitHub Pages</strong> (GitHub, Inc.).
-            GitHub may collect IP addresses in server logs.
-            See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" style="color:var(--accent)">GitHub Privacy Statement</a>.
+            No cookies are used, and no analytics or tracking tools are employed.
+            All calculations are performed entirely in your browser (client-side JavaScript) and never leave your device.
+            If hosted on <strong>GitHub Pages</strong> (GitHub, Inc.), GitHub may record IP addresses in its server logs —
+            see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" style="color:var(--accent)">GitHub Privacy Statement</a>.
           </span>
         </span>
       </div>
@@ -410,16 +400,6 @@ code{font-family:var(--mono);font-size:.62rem;background:var(--raised);padding:1
   btn.onclick = toggle;
 })();
 
-// PII protection — decode imprint data on page load
-// Data is not stored as plain text in HTML source to prevent bot scraping
-(function(){
-  var d = [86,105,101,116,32,72,97,105,32,78,103,117,121,101,110];
-  var a = [83,99,104,109,105,100,115,116,114,46,32,49,51,44,32,49,48,49,55,57,32,66,101,114,108,105,110,44,32,71,101,114,109,97,110,121];
-  var e = [109,101,64,118,105,101,116,104,97,105,110,103,117,121,101,110,46,100,101];
-  var s = function(c){ return c.map(function(v){ return String.fromCharCode(v); }).join(''); };
-  var el = document.getElementById('pii-content');
-  if(el){ el.innerHTML = s(d)+'<br>'+s(a)+'<br>E-Mail: '+s(e); }
-})();
 </script>
 <script>
 // ═══════════════════════════════════════════════════════
