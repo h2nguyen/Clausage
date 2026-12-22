@@ -44,20 +44,17 @@ button,select,input{font:inherit;color:inherit}
 .sb-close{float:right;font-size:.74rem;font-weight:600;color:var(--muted);background:var(--raised);border:1px solid var(--border);border-radius:6px;padding:3px 10px;margin:-3px 0 6px;cursor:pointer}
 
 /* Header */
-.hdr{margin-bottom:12px;padding:0 0 14px;border-bottom:2px solid var(--border)}
+.hdr{margin-bottom:12px;padding:0 0 10px;border-bottom:2px solid var(--border)}
 .hdr h1{font-family:var(--mono);font-size:1.45rem;font-weight:800;letter-spacing:-.03em;color:var(--accent);line-height:1.3}
 .hdr p{color:var(--muted)}
-.notice{background:var(--accentD);border:1px solid var(--accentB);border-radius:var(--r);padding:9px 14px;margin-bottom:14px;font-size:.8rem}
+.notice{background:var(--accentD);border:1px solid var(--accentB);border-radius:var(--r);padding:6px 12px;margin-bottom:14px;font-size:.78rem}
 .notice[hidden]{display:none}
-.intro{color:var(--muted);margin-bottom:22px}
-.intro strong{color:var(--text)}
 
 /* Sections */
-section{margin-bottom:30px}
-h2{font-size:1.08rem;font-weight:700;line-height:1.35;margin-bottom:3px}
-.lead{color:var(--muted);font-size:.82rem;margin-bottom:12px;max-width:105ch}
+section{margin-bottom:18px}
+h2{font-size:.95rem;font-weight:700;line-height:1.35;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+h2 span{font-size:.78rem;font-weight:400;color:var(--dim)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh)}
-.cap{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--dim)}
 .note{font-size:.76rem;color:var(--dim)}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
 .pill{font-family:var(--mono);font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:11px;white-space:nowrap;border:1px solid var(--border);color:var(--muted);background:var(--raised)}
@@ -68,77 +65,84 @@ h2{font-size:1.08rem;font-weight:700;line-height:1.35;margin-bottom:3px}
 code{font-family:var(--mono);font-size:.92em;background:var(--raised);padding:1px 4px;border-radius:3px}
 
 /* Scenario picker */
-.scen{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
-.scen button{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;cursor:pointer;line-height:1.35;transition:border-color .15s,background .15s}
+.scen{display:flex;flex-wrap:wrap;gap:6px}
+.scen button{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:5px 13px;font-size:.8rem;font-weight:600;cursor:pointer}
 .scen button:hover{border-color:var(--bfocus);background:var(--raised)}
-.scen button[aria-pressed=true]{border-color:var(--accent);background:var(--accentD);box-shadow:inset 0 0 0 1px var(--accent)}
-.scen b{display:block;font-size:.82rem}
-.scen span{font-size:.74rem;color:var(--dim)}
+.scen button[aria-pressed=true],.scen button[aria-pressed=true]:hover{border-color:var(--accent);background:var(--accent);color:#fff}
 
 /* Recommendation */
-.rec{padding:18px 20px}
-.rec-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
-.rec-name{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;line-height:1.2}
+.rec{padding:14px 16px}
+.rec-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rec-top label{margin-left:auto}
+.rec-name{font-size:1.4rem;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;line-height:1.2}
 .rec-name .dot{width:13px;height:13px}
-.rec-why{max-width:82ch}
-.rec-plan{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);color:var(--muted)}
-.rec-plan strong{color:var(--text)}
-.steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.steps:empty{display:none}
-.step{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border:1px solid var(--border);border-radius:var(--r);background:var(--raised);padding:10px 13px;cursor:pointer}
+.rec-msg{margin-top:8px}
+.rec-row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;color:var(--muted)}
+.rec-row strong{color:var(--text);font-size:1.02rem;font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.step{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:14px;background:var(--raised);padding:3px 11px;font-size:.78rem;font-weight:600;cursor:pointer}
 .step:hover{border-color:var(--accent)}
-.step b{display:flex;align-items:center;gap:7px;margin:2px 0}
-.step span{color:var(--muted);font-size:.8rem}
-.rec-foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:14px}
+.step span:first-child{color:var(--dim);font-weight:400}
+.why{margin-top:10px;border-top:1px solid var(--border);padding-top:8px;font-size:.82rem;color:var(--muted)}
+.why summary{cursor:pointer;color:var(--accent);font-weight:600}
+.why p{margin-top:6px;max-width:95ch}
 .sel{font-family:var(--mono);font-size:.74rem;font-weight:600;padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--accent);cursor:pointer;max-width:100%}
 
+/* Collapsible rows */
+.acc{margin-bottom:8px}
+.acc>summary{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;list-style:none;font-weight:700;font-size:.88rem;border-radius:var(--r)}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary:hover{background:var(--raised)}
+.acc>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);flex-shrink:0;transition:transform .15s}
+.acc[open]>summary::before{transform:rotate(45deg)}
+.sum{margin-left:auto;font-weight:400;font-size:.8rem;color:var(--dim);text-align:right}
+.acc-b{padding:4px 16px 16px}
+
 /* Team */
-.team{padding:18px 20px}
-.team-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
-.team-top b{font-size:.98rem}
-.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
 .role{border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;background:var(--raised)}
 .role-h{display:flex;justify-content:space-between;gap:8px;font-size:.76rem;color:var(--dim);font-weight:600}
 .role-m{font-weight:700;display:flex;align-items:center;gap:7px;margin:3px 0}
 .role p{font-size:.78rem;color:var(--muted)}
 .mix{display:flex;gap:2px;height:10px;margin-bottom:8px}
 .mix div{border-radius:2px;min-width:3px}
-.tabs{display:flex;gap:6px;margin:16px 0 10px;border-bottom:1px solid var(--border)}
+.tabs{display:flex;gap:6px;margin:0 0 10px;border-bottom:1px solid var(--border)}
 .tabs button{background:none;border:none;border-bottom:2px solid transparent;padding:6px 10px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
 .file{border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 .file-h{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--raised);border-bottom:1px solid var(--border);padding:5px 8px 5px 12px;font-family:var(--mono);font-size:.74rem;color:var(--muted)}
 .file-h button{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--accent);background:var(--card);border:1px solid var(--accentB);border-radius:5px;padding:3px 10px;cursor:pointer}
 .file-h button:hover{background:var(--accentD)}
-pre{font-family:var(--mono);font-size:.74rem;line-height:1.6;padding:11px 13px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card)}
+pre{font-family:var(--mono);font-size:.74rem;line-height:1.6;padding:11px 13px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);max-height:20rem;overflow-y:auto}
 
-/* Gauges */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.two+.two{margin-top:12px}
-.lbox{padding:14px 16px}
-.lbox-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:600;font-size:.82rem}
-.bar{height:7px;background:var(--hover);border-radius:4px;overflow:hidden;margin-bottom:8px}
+/* Key figures */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two+.two{margin-top:10px}
+.kpi{padding:13px 16px}
+.kpi-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:.8rem;color:var(--muted);min-height:1.5rem}
+.kpi-v{font-size:1.75rem;font-weight:800;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi-v small{font-size:.9rem;font-weight:600;letter-spacing:0}
+.kpi-d{font-size:.8rem;color:var(--muted);margin-top:4px}
+.kpi-d strong{color:var(--text)}
+.kpi.good{border-color:var(--greenB)}.kpi.warn{border-color:var(--yellowB)}.kpi.bad{border-color:var(--redB)}
+.bar{height:7px;background:var(--hover);border-radius:4px;overflow:hidden;margin:6px 0}
 .bar div{height:100%;border-radius:4px;transition:width .3s}
-.lbox-d{font-size:.8rem;color:var(--muted)}
-.lbox-d strong{color:var(--text)}
-.nums{display:flex;gap:8px 22px;flex-wrap:wrap}
-.nums div span{display:block;font-size:.74rem;color:var(--dim)}
-.nums div b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;align-items:end;gap:6px 12px;margin-top:4px}
+.nums span{display:block;font-size:.76rem;color:var(--dim)}
+.nums b{font-size:1.3rem;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.nums div:last-child b{font-size:1.75rem;font-weight:800;line-height:1.2;letter-spacing:-.02em;color:var(--accent)}
 
 /* Lineup */
 .line{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .mod{padding:14px 16px;display:flex;flex-direction:column;border-top:3px solid var(--c)}
 .mod h3{font-size:1rem;line-height:1.3}
 .mod .sub{font-size:.76rem;color:var(--dim);margin-bottom:8px}
-.mod p{font-size:.8rem;color:var(--muted);margin-bottom:10px;flex:1}
+.mod p{font-size:.78rem;color:var(--muted);margin-bottom:10px;flex:1}
 .mod dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.78rem;border-top:1px solid var(--border);padding-top:9px}
 .mod dt{color:var(--dim)}
 .mod dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-details.more{margin-top:12px}
-details.more>summary{cursor:pointer;font-weight:600;color:var(--accent);padding:8px 0}
 
 /* Chart */
-.chart{padding:16px 18px}
 .chart-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:6px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:5px}
@@ -180,6 +184,8 @@ td.num{white-space:nowrap}
 .sb-h[hidden]{display:none}
 .sb-h{font-size:.74rem;color:var(--dim);line-height:1.4;margin-top:2px}
 .sb-plan{width:100%;font-family:var(--mono);font-size:.78rem;font-weight:700;background:var(--accentD);color:var(--accent);border:1px solid var(--accentB);border-radius:var(--r);padding:9px 10px;cursor:pointer}
+.adv summary{cursor:pointer;font-weight:700;font-size:.82rem;color:var(--accent)}
+.adv[open] summary{margin-bottom:10px}
 .sb-reset{width:100%;font-size:.8rem;font-weight:600;background:var(--raised);color:var(--muted);border:1px solid var(--border);border-radius:var(--r);padding:9px;cursor:pointer}
 .sb-reset:hover{background:var(--hover);color:var(--text)}
 
@@ -190,7 +196,7 @@ td.num{white-space:nowrap}
 .footer details{margin-bottom:8px}
 .footer details p{margin:6px 0 0}
 
-@media(max-width:1280px){.scen{grid-template-columns:repeat(3,1fr)}.line{grid-template-columns:1fr 1fr}}
+@media(max-width:1280px){.line{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){
   .main{margin-right:0;padding:16px 14px 60px}
   .sidebar{width:min(var(--sidebar-w),88vw)}
@@ -199,9 +205,11 @@ td.num{white-space:nowrap}
   .finds{grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  .scen,.two,.steps,.line{grid-template-columns:1fr}
-  .scen{grid-template-columns:1fr 1fr}
-  .rec,.team{padding:15px}
+  .two,.line{grid-template-columns:1fr}
+  .nums{grid-template-columns:1fr 1fr;justify-content:stretch}
+  .steps,.rec-top label{margin-left:0}
+  .acc>summary{padding:11px 13px}
+  .acc-b{padding:4px 13px 13px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -219,81 +227,97 @@ td.num{white-space:nowrap}
 
   <section aria-labelledby="h-scen">
     <h2 id="h-scen">What are you working on?</h2>
-    <p class="lead">Each scenario starts from Anthropic's model guidance and published measurements, then gets checked against your plan and pace.</p>
     <div class="scen" id="scen"></div>
-    <div class="card rec" id="rec"></div>
   </section>
 
-  <section aria-labelledby="h-team">
-    <h2 id="h-team">Should you combine models?</h2>
-    <p class="lead">Tune one model first. A second model pays off only in specific situations.</p>
-    <div class="card team" id="team"></div>
-    <details class="more">
-      <summary>All orchestration patterns, with measured results</summary>
-      <div class="card tw"><table>
-        <thead><tr><th>Pattern</th><th>Use it when</th><th>Skip it when</th><th>Measured</th></tr></thead>
-        <tbody id="patterns"></tbody>
-      </table></div>
-      <p class="note" style="margin-top:8px">Measurements are Anthropic-internal, mostly on the 5.5 generation, and directional. Source: <a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence">Optimizing for cost and intelligence</a>.</p>
-    </details>
+  <section aria-label="Recommended model">
+    <div class="card rec">
+      <div id="rec"></div>
+      <details class="why"><summary>Why this model, and when to switch</summary><div id="rec-why"></div></details>
+    </div>
   </section>
 
-  <section aria-labelledby="h-lim">
-    <h2 id="h-lim">Your limits and costs</h2>
-    <p class="lead" id="intro"></p>
+  <section aria-labelledby="h-kpi">
+    <h2 id="h-kpi">Limits and costs <span id="pace"></span></h2>
     <div class="two" id="gauges"></div>
     <div class="two" id="costs"></div>
   </section>
 
-  <section aria-labelledby="h-line">
-    <h2 id="h-line">Current Claude models</h2>
-    <p class="lead">All four have a 1M-token context window, up to 128K output tokens and five effort levels. Prices are per million tokens.</p>
-    <div class="line" id="lineup"></div>
-    <details class="more">
-      <summary>Coming from an older model?</summary>
-      <div class="card tw"><table>
-        <thead><tr><th>Older model</th><th>Released</th><th class="num">Price in / out per MTok</th><th>Move to</th><th>What changes</th></tr></thead>
-        <tbody id="older"></tbody>
-      </table></div>
-      <p class="note" style="margin-top:8px">Changing only the model ID can break API code: newer models reject settings such as <code>temperature</code>, thinking budgets, or (on Fable, Opus and Sonnet) disabled thinking. Check the <a href="https://platform.claude.com/docs/en/about-claude/models/migration-guide">migration guides</a> first.</p>
+  <section aria-label="Details">
+    <details class="card acc" id="d-team">
+      <summary>Combine models <span class="sum" id="team-sum"></span></summary>
+      <div class="acc-b">
+        <div id="team"></div>
+        <details class="why"><summary>All patterns, with measured results</summary>
+          <div class="tw" style="margin-top:8px"><table>
+            <thead><tr><th>Pattern</th><th>Use it when</th><th>Skip it when</th><th>Measured</th></tr></thead>
+            <tbody id="patterns"></tbody>
+          </table></div>
+          <p>Measured by Anthropic, mostly on the 5.5 models. Source: <a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence">Optimizing for cost and intelligence</a>.</p>
+        </details>
+      </div>
     </details>
-  </section>
 
-  <section aria-labelledby="h-chart">
-    <h2 id="h-chart">Quality against cost per task</h2>
-    <p class="lead">Every model at every effort level. Token prices alone mislead, because models need different amounts of work per task.</p>
-    <div class="card chart">
-      <div class="chart-h">
-        <div class="legend" id="legend"></div>
-        <label class="note">Benchmark
-          <select class="sel" id="bench">
-            <option value="aa">General: AA Intelligence Index v5.1</option>
-            <option value="fc">Coding: FrontierCode 2.0</option>
-          </select>
-        </label>
-      </div>
-      <div class="plot" id="plot"></div>
-      <p class="note" id="chart-src"></p>
-      <div class="finds">
-        <div><b>Past Sonnet high, switch to Opus</b>Opus 5.6 at low effort scores higher than Sonnet 5.6 at xhigh on both benchmarks, for less per task.</div>
-        <div><b>Keep Haiku for short prompts</b>On long agent tasks, Haiku 5.5 at high costs more than Sonnet 5.6 at low and scores lower. Above 100K prompt tokens its price rises fivefold.</div>
-        <div><b>Fable is an escalation</b>Opus matches or beats it for less on both benchmarks. Use Fable when Opus at xhigh falls short on your own work.</div>
-      </div>
-    </div>
-  </section>
+    <details class="card acc" id="d-setup">
+      <summary>Setup for Claude Code and API <span class="sum" id="setup-sum"></span></summary>
+      <div class="acc-b" id="setup"></div>
+    </details>
 
-  <section aria-labelledby="h-tbl">
-    <h2 id="h-tbl">All options at your pace</h2>
-    <p class="lead">Select a row to use that model everywhere on this page.</p>
-    <p style="margin-bottom:8px"><label class="toggle"><input type="checkbox" id="show-all"> Show all 20 combinations</label></p>
-    <div class="card tw"><table>
-      <thead><tr>
-        <th>Model · effort</th><th class="num">General score</th><th class="num">Coding score</th><th class="num">Benchmark cost / task</th><th class="num">Benchmark time / task</th>
-        <th class="num">Your API cost / request</th><th class="num" id="th-use">Plan use</th><th class="num">Safe requests / hour</th>
-      </tr></thead>
-      <tbody id="tbl"></tbody>
-    </table></div>
-    <p class="note" style="margin-top:8px">General score: AA Intelligence Index v5.1. Coding score: FrontierCode 2.0, not published for Haiku 5.5. Safe requests keep a 20% reserve.</p>
+    <details class="card acc" id="d-chart">
+      <summary>Quality against cost <span class="sum">Chart with two benchmarks</span></summary>
+      <div class="acc-b">
+        <div class="chart-h">
+          <div class="legend" id="legend"></div>
+          <label class="note">Benchmark
+            <select class="sel" id="bench">
+              <option value="aa">General: AA Intelligence Index v5.1</option>
+              <option value="fc">Coding: FrontierCode 2.0</option>
+            </select>
+          </label>
+        </div>
+        <div class="plot" id="plot"></div>
+        <p class="note" id="chart-src"></p>
+        <div class="finds">
+          <div><b>Past Sonnet high, switch to Opus</b>Opus 5.6 at low scores higher than Sonnet 5.6 at xhigh, for less per task.</div>
+          <div><b>Keep Haiku for short prompts</b>On long agent tasks, Haiku 5.5 at high costs more than Sonnet 5.6 at low and scores lower.</div>
+          <div><b>Fable is an escalation</b>Opus matches or beats it for less on both benchmarks. Use Fable when Opus at xhigh falls short.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="card acc" id="d-line">
+      <summary>Models and prices <span class="sum">Fable, Opus, Sonnet, Haiku</span></summary>
+      <div class="acc-b">
+        <div class="line" id="lineup"></div>
+        <p class="note" style="margin-top:8px">Prices per million tokens. All four have a 1M-token context window and up to 128K output tokens.</p>
+      </div>
+    </details>
+
+    <details class="card acc" id="d-old">
+      <summary>Coming from an older model? <span class="sum">What changes when you upgrade</span></summary>
+      <div class="acc-b">
+        <div class="tw"><table>
+          <thead><tr><th>Older model</th><th>Released</th><th class="num">Price in / out per MTok</th><th>Move to</th><th>What changes</th></tr></thead>
+          <tbody id="older"></tbody>
+        </table></div>
+        <p class="note" style="margin-top:8px">Changing only the model ID can break API code: newer models reject settings such as <code>temperature</code> or thinking budgets. Check the <a href="https://platform.claude.com/docs/en/about-claude/models/migration-guide">migration guides</a> first.</p>
+      </div>
+    </details>
+
+    <details class="card acc" id="d-tbl" open>
+      <summary>All options at your pace <span class="sum">Select a row to use it</span></summary>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Model · effort</th><th class="num">General score</th><th class="num">Coding score</th><th class="num">Benchmark cost / task</th><th class="num">Benchmark time / task</th>
+          <th class="num">Your API cost / request</th><th class="num" id="th-use">Plan use</th><th class="num">Safe requests / hour</th>
+        </tr></thead>
+        <tbody id="tbl"></tbody>
+      </table></div>
+      <div class="acc-b" style="padding-top:12px;border-top:1px solid var(--border)">
+        <label class="toggle"><input type="checkbox" id="show-all"> Show all 20 combinations</label>
+        <p class="note" style="margin-top:6px">General: AA Intelligence Index v5.1. Coding: FrontierCode 2.0, not published for Haiku 5.5. Safe requests keep a 20% reserve.</p>
+      </div>
+    </details>
   </section>
 
   <footer class="footer">
@@ -336,18 +360,20 @@ td.num{white-space:nowrap}
   </div>
   <div class="sb-s">
     <div class="sb-t">One typical request</div>
-    <div class="sb-c"><div class="sb-l"><label for="i-ctx">Context tokens</label><output id="o-ctx"></output></div><input type="range" id="i-ctx" min="0" max="1000000" step="5000"><p class="sb-h">History, files and tool results. Fresh session: 5–20K. Large project: 80K and up. In Claude Code, run <code>/context</code>.</p></div>
-    <div class="sb-c"><div class="sb-l"><label for="i-cache">Read from cache</label><output id="o-cache"></output></div><input type="range" id="i-cache" min="0" max="99"><p class="sb-h">Median for agent loops: 84%. Good setups reach 94%.</p></div>
-    <div class="sb-c"><div class="sb-l"><label for="i-out">Output tokens at medium effort</label><output id="o-out"></output></div><input type="range" id="i-out" min="500" max="64000" step="500"><p class="sb-h">Thinking counts as output.</p></div>
+    <div class="sb-c"><div class="sb-l"><label for="i-ctx">Context tokens</label><output id="o-ctx"></output></div><input type="range" id="i-ctx" min="0" max="1000000" step="5000"><p class="sb-h">Fresh session: 5–20K. Large project: 80K and up.</p></div>
   </div>
   <div class="sb-s">
     <div class="sb-t" id="budget-title"></div>
-    <div class="sb-c" id="c-ver"><label class="toggle"><input type="checkbox" id="i-ver" checked> Verified account, no 5-hour limit</label><p class="sb-h">You're verified if Settings &gt; Usage shows no "Current session" bar.</p></div>
+    <div class="sb-c" id="c-ver"><label class="toggle"><input type="checkbox" id="i-ver" checked> Verified account, no 5-hour limit</label><p class="sb-h">Settings &gt; Usage shows no "Current session" bar.</p></div>
     <div class="sb-c" id="c-win"><div class="sb-l"><label for="i-win">5-hour budget, million tokens</label></div><input type="number" id="i-win" min="0.1" step="0.5"></div>
-    <div class="sb-c" id="c-wk"><div class="sb-l"><label for="i-wk">Weekly budget, million tokens</label></div><input type="number" id="i-wk" min="1" step="5"><p class="sb-h" id="fable-cap"></p><p class="sb-h">Estimates in Opus-equivalent tokens. Anthropic doesn't publish token limits.</p></div>
+    <div class="sb-c" id="c-wk"><div class="sb-l"><label for="i-wk">Weekly budget, million tokens</label></div><input type="number" id="i-wk" min="1" step="5"><p class="sb-h" id="fable-cap"></p><p class="sb-h">Estimate. Anthropic doesn't publish token limits.</p></div>
     <div class="sb-c" id="c-bud"><div class="sb-l"><label for="i-bud">Monthly budget in $</label></div><input type="number" id="i-bud" min="1" step="10"></div>
     <div class="sb-c" id="c-batch"><label class="toggle"><input type="checkbox" id="i-batch"> Batch API, 50% off</label><p class="sb-h">Results within 24 hours.</p></div>
   </div>
+  <details class="sb-s adv"><summary>Advanced</summary>
+    <div class="sb-c"><div class="sb-l"><label for="i-cache">Read from cache</label><output id="o-cache"></output></div><input type="range" id="i-cache" min="0" max="99"><p class="sb-h">Median for agent loops: 84%. Good setups reach 94%.</p></div>
+    <div class="sb-c"><div class="sb-l"><label for="i-out">Output tokens at medium effort</label><output id="o-out"></output></div><input type="range" id="i-out" min="500" max="64000" step="500"><p class="sb-h">Thinking counts as output.</p></div>
+  </details>
   <button class="sb-reset" id="reset">Reset to plan defaults</button>
 </aside>
 <button class="sb-open" id="sb-open" aria-controls="sidebar" hidden>⚙ Settings</button>
@@ -365,7 +391,7 @@ const STALE_AFTER_DAYS = 60;
 // support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
 const PROMO = {
   until: '2027-01-03T16:00:00-08:00',
-  html: '<strong>Until January 3, 2027:</strong> usage counts half toward limits on Pro, Max, Ultra, Team and seat-based Enterprise, for accounts created before December 21. The numbers below don\'t include it. <a href="https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion">Details</a>',
+  html: '<strong>Until January 3:</strong> usage counts only half toward the limits of most paid plans. Not included below. <a href="https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion">Details</a>',
 };
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
@@ -422,9 +448,9 @@ const PLANS = [
   { id:'pro',   name:'Pro',           label:'Pro, $20/month',         usd:20,  win:2,    wk:60,  fable:'credits', opus:true,  credits:0,
     d:{ h:6, d:5, rph:4, ctx:60000 },  note:'$17/month if billed yearly. Fable runs on paid usage credits.' },
   { id:'max',   name:'Max',           label:'Max, $100/month',        usd:100, win:10,   wk:300, fable:0.5,       opus:true,  credits:100,
-    d:{ h:8, d:5, rph:10, ctx:120000 }, note:'5x Pro, both per 5 hours and per week. Fable can use up to half the weekly limit.' },
+    d:{ h:8, d:5, rph:10, ctx:120000 }, note:'5x Pro, both per 5 hours and per week.' },
   { id:'ultra', name:'Ultra',         label:'Ultra, $200/month',      usd:200, win:40,   wk:600, fable:0.5,       opus:true,  credits:200, verified:true,
-    d:{ h:8, d:7, rph:15, ctx:350000 }, note:'Called Max 20x until October 30, 2026. 10x Pro per week. Fable can use up to half the weekly limit.' },
+    d:{ h:8, d:7, rph:15, ctx:350000 }, note:'Formerly Max 20x. 10x Pro per week.' },
   { id:'team',  name:'Team Standard', label:'Team Standard, $25/seat', usd:25, win:2.5,  wk:75,  fable:'credits', opus:true,  credits:0,
     d:{ h:6, d:5, rph:5, ctx:60000 },  note:'$20/seat if billed yearly. 1.25x Pro per 5 hours; the weekly multiple isn\'t published and is assumed equal.' },
   { id:'teamp', name:'Team Premium',  label:'Team Premium, $125/seat', usd:125, win:12.5, wk:375, fable:0.5,      opus:true,  credits:0,
@@ -600,6 +626,8 @@ const ALL = FAMS.flatMap(f => EFFORTS.map(e => `${f}:${e}`));
 const bench = (key, cfg) => { const c = parse(cfg); return BENCH[key][c.fam]?.[c.effort] || null; };
 const fmtTok = v => v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1000 ? +(v / 1000).toFixed(1) + 'K' : String(Math.round(v));
 const fmtUsd = v => Number.isInteger(v) && v < 1000 ? '$' + v : v >= 10000 ? '$' + (v / 1000).toFixed(1) + 'K' : v >= 100 ? '$' + Math.round(v).toLocaleString('en-US') : v >= 0.1 ? '$' + v.toFixed(2) : v >= 0.001 ? '$' + v.toFixed(3) : '<$0.001';
+const floorRate = v => v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v);  // never round a safe rate up
+const fmtRate = v => floorRate(v).toLocaleString('en-US');
 const fmtPct = v => v > 0 && v < 0.01 ? '<1%' : v > 9.99 ? '>999%' : Math.round(v * 100) + '%';
 const fmtTime = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : Math.round(s / 60) + ' min';
 const fmtHours = h => h < 1 ? Math.round(h * 60) + ' min' : h.toFixed(1) + ' h';
@@ -851,46 +879,32 @@ function fitPill(r) {
 
 function renderRec(inp, active, auto, res) {
   const { scn, plan } = S;
-  let why = scn.why, planText = '';
-  if (S.override && active !== auto) {
-    why = `Your own choice. For this scenario, we'd start with <strong>${label(auto)}</strong>.`;
-  }
-  if (!S.override && auto !== scn.main) {
+  const n = fmtRate, hourly = floorRate(res.safe);
+  const fallback = !S.override && auto !== scn.main;
+  let msg = '';
+  if (fallback) {
     const first = check(scn.main, inp, plan);
     const reason = first.access === 'none' ? `isn't included in ${plan.name}` : first.access === 'credits' ? `needs paid usage credits on ${plan.name}` : `would use ${fmtPct(first.use)} of your ${first.limit}`;
-    why = `<strong>${label(scn.main)}</strong> is the first choice here, but it ${reason}.` +
-      (res.ok ? ` ${label(active)} is the next best option that fits.` : ` Nothing suitable fits this pace; ${label(active)} comes closest.`);
-  }
-  if (res.access === 'ok') {
-    planText = plan.api
-      ? `At your pace this costs about <strong>${fmtUsd(res.perMonth)} per month</strong>, against a budget of ${fmtUsd(inp.budget)}.`
-      : `At your pace this uses about <strong>${fmtPct(res.week)} of your weekly ${res.limit.includes('Fable') ? 'Fable ' : ''}limit</strong>` +
-        (inp.win === Infinity ? '.' : ` and <strong>${fmtPct(res.win)} of a 5-hour window</strong>.`);
-    planText += res.use > 1 ? ` That's too much: stay under about ${Math.floor(res.safe).toLocaleString('en-US')} requests per hour, or cut context or hours.`
-      : ` You can go up to about ${Math.floor(res.safe).toLocaleString('en-US')} requests per hour with a 20% reserve.`;
-  } else {
-    planText = res.access === 'none' ? `${plan.name} doesn't include this model.` : `On ${plan.name}, this model runs only on usage credits, billed at API prices: about ${fmtUsd(res.perReq)} per request.`;
-  }
-  if (scn.api && !plan.api) planText += ' For a product or pipeline, choose the API plan in the settings. Subscriptions are for interactive use.';
+    msg = `First choice would be <strong>${label(scn.main)}</strong>, but it ${reason}.` + (res.ok ? '' : ' Nothing suitable fits this pace.');
+  } else if (res.access === 'credits') msg = `On ${plan.name}, this model runs only on paid usage credits.`;
+  else if (scn.api && !plan.api) msg = 'For a product or pipeline, choose the API plan in the settings.';
 
-  const step = (title, s) => !s || s[0] === active || access(s[0], plan) === 'none' ? '' :
-    `<button class="step" data-cfg="${s[0]}"><span>${title}</span><b>${dot(s[0])}${label(s[0])}</b><span>${s[1]}${access(s[0], plan) === 'credits' ? ' Needs paid usage credits.' : ''}</span></button>`;
-  const fallback = !S.override && auto !== scn.main;  // stepping up makes no sense if the first choice doesn't fit
-  const steps = (S.override ? step('Recommended for this scenario', [auto, 'Go back to the recommendation.']) : '')
-    + (fallback ? '' : step('Step up when', scn.up))
-    + (scn.down && requestCost(scn.down[0], inp) < requestCost(active, inp) ? step('Step down when', scn.down) : '');
-
+  const usable = s => s && s[0] !== active && access(s[0], plan) !== 'none';
+  const step = (id, title, s) => usable(s) ? `<button class="step" id="step-${id}" data-cfg="${s[0]}" title="${s[1]}"><span>${title}</span>${dot(s[0])}${label(s[0])}</button>` : '';
+  const up = fallback ? null : scn.up;  // stepping up makes no sense if the first choice doesn't fit
+  const down = scn.down && requestCost(scn.down[0], inp) < requestCost(active, inp) ? scn.down : null;
+  const steps = (S.override && active !== auto ? step('back', 'Recommended', [auto, 'Go back to the recommendation']) : '') + step('up', 'Step up', up) + step('down', 'Step down', down);
   const opts = FAMS.map(f => `<optgroup label="${MODELS[f].name}">` + EFFORTS.map(e => `<option value="${f}:${e}"${S.override === `${f}:${e}` ? ' selected' : ''}>${label(`${f}:${e}`)}</option>`).join('') + '</optgroup>').join('');
 
   $('rec').innerHTML = `
-    <div class="rec-top"><span class="rec-name">${dot(active)}${label(active)}</span>${fitPill(res)}</div>
-    <p class="rec-why">${why}${scn.watch ? ' ' + scn.watch : ''}</p>
-    <p class="rec-plan">${planText}</p>
-    <div class="steps">${steps}</div>
-    <div class="rec-foot">
-      <label class="note">Model <select class="sel" id="model-select"><option value="">Recommended: ${label(auto)}</option>${opts}</select></label>
-      <span class="note">Based on: ${scn.src.map(k => `<a href="${DOC[k][1]}">${DOC[k][0]}</a>`).join(', ')}</span>
-    </div>`;
+    <div class="rec-top"><span class="rec-name">${dot(active)}${label(active)}</span>${fitPill(res)}
+      <label><select class="sel" id="model-select" aria-label="Model"><option value="">Recommended: ${label(auto)}</option>${opts}</select></label></div>
+    ${msg ? `<p class="rec-msg">${msg}</p>` : ''}
+    <div class="rec-row">${res.access === 'ok' ? `<span>Safe pace: <strong>${n(hourly)}</strong> requests per hour, <strong>${n(hourly * inp.h)}</strong> per day, <strong>${n(hourly * inp.h * inp.d)}</strong> per week</span>` : ''}<span class="steps">${steps}</span></div>`;
+
+  const when = (title, s) => usable(s) ? `<p><strong>${title} to ${label(s[0])}:</strong> ${s[1]}${access(s[0], plan) === 'credits' ? ' Needs paid usage credits.' : ''}</p>` : '';
+  $('rec-why').innerHTML = `<p>${active === scn.main ? '' : `<strong>${label(scn.main)}:</strong> `}${scn.why}${scn.watch ? ' ' + scn.watch : ''}</p>${when('Step up', up)}${when('Step down', down)}
+    <p>Sources: ${scn.src.map(k => `<a href="${DOC[k][1]}">${DOC[k][0]}</a>`).join(', ')}</p>`;
 }
 
 function renderTeam(inp, active) {
@@ -908,14 +922,16 @@ function renderTeam(inp, active) {
   const saving = many && pct >= 1
     ? `With this split, the team costs about <strong>${pct}% less</strong> than ${label(team.top)} for everything. The shares are assumptions.`
     : many ? 'With your current model, this split saves nothing.' : '';
+  $('team-sum').textContent = !many ? 'One model is enough' : pct >= 1 ? `${scn.verdict}, about ${pct}% cheaper` : scn.verdict;
   $('team').innerHTML = `
-    <div class="team-top"><b>${pat.name}</b><span class="pill">${scn.verdict}</span></div>
-    <p>${scn.advice}</p>
+    <p><strong>${pat.name}.</strong> ${scn.advice}</p>
     <div class="roles">${team.roles.map(r => `<div class="role">
       <div class="role-h"><span>${r.label}</span><span>${many ? (scn.pattern === 'rerun' ? r.share + '% of items' : r.share + '% of requests') : ''}</span></div>
       <div class="role-m">${dot(r.cfg)}${label(r.cfg)}</div><p>${r.does}</p></div>`).join('')}</div>
     ${many ? `<div class="mix" aria-hidden="true">${team.roles.map(r => `<div style="width:${r.share / total * 100}%;background:${parse(r.cfg).m.color}"></div>`).join('')}</div>` : ''}
-    ${saving ? `<p class="note">${saving}</p>` : ''}
+    ${saving ? `<p class="note">${saving}</p>` : ''}`;
+  $('setup-sum').textContent = files.length === 1 ? '1 file to copy' : `${files.length} files to copy`;
+  $('setup').innerHTML = `
     <div class="tabs" role="tablist" aria-label="Setup files">
       <button role="tab" id="tab-cc" data-tab="cc" aria-selected="${tab === 'cc'}">Claude Code setup</button>
       <button role="tab" id="tab-api" data-tab="api" aria-selected="${tab === 'api'}">API code (Python)</button>
@@ -924,56 +940,63 @@ function renderTeam(inp, active) {
     ${notes.map(n => `<p class="note">${n}</p>`).join('')}`;
 }
 
-function gauge(title, use, detail) {
-  const t = tone(use);
-  return `<div class="card lbox"><div class="lbox-h"><span>${title}</span><span class="pill p${t}">${t === 'g' ? '✓' : t === 'y' ? '!' : '✕'} ${fmtPct(use)}</span></div>
-    <div class="bar"><div style="width:${clamp(use * 100, 1, 100)}%;background:var(--${t === 'g' ? 'green' : t === 'y' ? 'yellow' : 'red'})"></div></div>
-    <div class="lbox-d">${detail}</div></div>`;
+const KPI = { g: ['good', 'green', '✓'], y: ['warn', 'yellow', '!'], r: ['bad', 'red', '✕'] };
+
+function kpi(title, t, value, detail, pill = '', bar = null) {
+  const [cls, color, icon] = KPI[t];
+  return `<div class="card kpi ${cls}"><div class="kpi-h"><span>${title}</span>${pill ? `<span class="pill p${t}">${pill}</span>` : ''}</div>
+    <div class="kpi-v t-${t}">${bar === null ? '' : `<small>${icon}</small> `}${value}</div>
+    ${bar === null ? '' : `<div class="bar"><div style="width:${clamp(bar * 100, 1, 100)}%;background:var(--${color})"></div></div>`}
+    <div class="kpi-d">${detail}</div></div>`;
 }
+const gauge = (title, use, detail) => kpi(title, tone(use), fmtPct(use), detail, '', use);
 
 function renderLimits(inp, active, res) {
-  const { plan } = S;
-  const pace = `${inp.rph} requests per hour, ${inp.h} hours a day, ${inp.d} ${inp.d === 1 ? 'day' : 'days'} a week, ${fmtTok(inp.ctx)} context each.`;
-  $('intro').innerHTML = `<strong>${label(active)}</strong> at ${pace} Change your plan and pace in the settings.`;
+  const { plan } = S, mo = '<small>/month</small>';
+  $('pace').textContent = `${label(active)} at ${inp.rph} requests/hour, ${inp.h} h/day, ${inp.d} ${inp.d === 1 ? 'day' : 'days'}/week, ${fmtTok(inp.ctx)} context`;
 
   if (plan.api) {
     const daily = inp.budget / (inp.d * WEEKS_PER_MONTH);
-    $('gauges').innerHTML = gauge('Monthly budget', res.perMonth / inp.budget, `<strong>${fmtUsd(res.perMonth)}</strong> of ${fmtUsd(inp.budget)}`)
-      + gauge('Budget per working day', res.perDay / daily, `<strong>${fmtUsd(res.perDay)}</strong> of ${fmtUsd(daily)}`);
+    $('gauges').innerHTML = gauge('Budget per working day', res.perDay / daily, `<strong>${fmtUsd(res.perDay)}</strong> of ${fmtUsd(daily)}`)
+      + gauge('Monthly budget', res.use, `<strong>${fmtUsd(res.perMonth)}</strong> of ${fmtUsd(inp.budget)}`);
   } else if (res.access !== 'ok') {
-    $('gauges').innerHTML = `<div class="card lbox"><div class="lbox-h"><span>Plan limits</span>${fitPill(res)}</div><div class="lbox-d">${res.access === 'none' ? 'Pick another model or plan.' : 'Usage credits are billed on top of the plan and don\'t count toward its limits.'}</div></div>`;
+    $('gauges').innerHTML = kpi('Plan limits', 'y', res.access === 'none' ? 'Not included' : 'Not used', res.access === 'none' ? `${plan.name} doesn't include this model.` : 'Usage credits are billed on top and don\'t count toward plan limits.');
   } else {
-    const win = inp.win === Infinity
-      ? '<div class="card lbox"><div class="lbox-h"><span>5-hour window</span><span class="pill pg">✓ No limit</span></div><div class="lbox-d">Verified Ultra accounts have no 5-hour limit. Only the weekly limit counts.</div></div>'
-      : gauge('5-hour window', res.win, `${fmtTok(res.winTok)} of about ${fmtTok(inp.win)} tokens. ${res.win > 1 ? `Full after about <strong>${fmtHours(res.fillHours)}</strong>.` : res.win > SAFETY ? 'Just enough at this pace.' : 'It won\'t run out at this pace.'}`);
     const cap = fableCap(inp, plan);
-    const days = res.week > 1 ? `Used up after about <strong>${(inp.d / res.week).toFixed(1)} working days</strong>.` : res.week > SAFETY ? 'Just enough for the week.' : 'It lasts the whole week.';
-    $('gauges').innerHTML = win + gauge(res.weekCap < inp.wk ? 'Weekly Fable limit' : 'Weekly limit', res.week, `${fmtTok(res.weekTok)} of about ${fmtTok(res.weekCap)} tokens. ${days}${cap && res.weekCap === inp.wk ? ` Fable can use up to ${fmtTok(cap)} of it.` : ''}`);
+    $('gauges').innerHTML = (inp.win === Infinity ? kpi('5-hour window', 'g', 'No limit', 'For verified Ultra accounts. Only the weekly limit counts.')
+      : gauge('5-hour window', res.win, `<strong>${fmtTok(res.winTok)}</strong> of ${fmtTok(inp.win)} tokens. ${res.win > 1 ? `Full after <strong>${fmtHours(res.fillHours)}</strong>.` : 'Lasts the full window.'}`))
+      + gauge(res.weekCap < inp.wk ? 'Weekly Fable limit' : 'Weekly limit', res.week, `<strong>${fmtTok(res.weekTok)}</strong> of ${fmtTok(res.weekCap)} tokens. ${res.week > 1 ? `Used up after <strong>${(inp.d / res.week).toFixed(1)} working days</strong>.` : 'Lasts the full week.'}${cap && res.weekCap === inp.wk ? ` Fable share: ${fmtTok(cap)}.` : ''}`);
   }
 
-  const best = bestValue('aa').filter(c => check(c, inp, plan).use <= SAFETY && access(c, plan) === 'ok').sort((a, b) => bench('aa', b)[0] - bench('aa', a)[0])[0];
-  let compare = '';
-  if (plan.usd && res.access === 'ok') {
-    const ratio = res.perMonth / plan.usd;
-    compare = ratio >= 1.05 ? `${plan.name} costs ${fmtUsd(plan.usd)} per month, so the same work would cost about ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)} times as much through the API.`
-      : `${plan.name} costs ${fmtUsd(plan.usd)} per month. At this pace, the API would be cheaper.`;
-    if (plan.credits) compare += ` It also includes ${fmtUsd(plan.credits)} in monthly API credits.`;
-  } else if (plan.api) compare = inp.batch ? 'Includes the 50% Batch API discount.' : inp.cache < 0.5 ? 'Most of your input is uncached. Prompt caching cuts cached input to 5% to 10% of the price.' : 'Includes prompt caching at the share you set.';
-  $('costs').innerHTML = `<div class="card lbox"><div class="lbox-h"><span>${plan.api ? 'Your API cost' : 'The same work through the API'}</span></div>
-      <div class="nums"><div><span>Request</span><b>${fmtUsd(res.perReq)}</b></div><div><span>Working day</span><b>${fmtUsd(res.perDay)}</b></div><div><span>Month</span><b>${fmtUsd(res.perMonth)}</b></div></div>
-      ${compare ? `<div class="lbox-d" style="margin-top:8px">${compare}</div>` : ''}</div>
-    <div class="card lbox"><div class="lbox-h"><span>Strongest option with a 20% reserve</span></div>
-      ${best ? `<button class="pick mn" id="use-best" data-cfg="${best}">${dot(best)}${label(best)}</button><div class="lbox-d" style="margin-top:8px">Uses ${fmtPct(check(best, inp, plan).use)} of your ${check(best, inp, plan).limit}. More strength only helps if your task needs it.</div>`
-        : '<div class="lbox-d">Nothing leaves a 20% reserve at this pace. Shorter context has the largest effect.</div>'}</div>`;
+  const cost = `<div class="card kpi"><div class="kpi-h"><span>${plan.api ? 'Your API cost' : 'Same work at API prices'}</span>${inp.batch ? '<span class="pill">Batch, 50% off</span>' : ''}</div>
+    <div class="nums">${[['Per request', res.perReq], ['Per working day', res.perDay], ['Per week', res.perWeek], ['Per month', res.perMonth]].map(([k, v]) => `<div><span>${k}</span><b>${fmtUsd(v)}</b></div>`).join('')}</div></div>`;
+
+  const api = fmtUsd(res.perMonth), left = plan.api ? inp.budget - res.perMonth : res.perMonth - plan.usd, amount = fmtUsd(Math.abs(left)) + mo;
+  let money;
+  if (plan.api) {
+    money = left >= 0 ? kpi('Left in your budget', 'g', amount, `${api} of ${fmtUsd(inp.budget)} used.`) : kpi('Over your budget', 'r', amount, `${api} at a budget of ${fmtUsd(inp.budget)}.`);
+  } else if (res.access === 'none') {
+    money = kpi('You save', 'y', '–', 'Pick a model that your plan includes.');
+  } else if (res.access === 'credits') {
+    money = kpi('Extra cost for usage credits', 'y', api + mo, `On top of ${plan.name} at ${fmtUsd(plan.usd)}. API prices apply.`);
+  } else if (res.use > 1) {
+    money = kpi('Your plan isn\'t enough', 'r', `${fmtPct(1 / res.use)} <small>covered</small>`, `At this pace the ${res.limit} stops you early. All of it through the API: ${api} per month.`);
+  } else if (left > 0) {
+    money = kpi(`You save with ${plan.name}`, 'g', amount, `API ${api}, ${plan.name} ${fmtUsd(plan.usd)}.${plan.usd ? ` Your plan pays for itself <strong>${(res.perMonth / plan.usd).toFixed(1)} times</strong>.` : ''}`, `${Math.round(left / res.perMonth * 100)}%`);
+  } else {
+    money = kpi('You\'d save with the API', 'y', amount, `API ${api}, ${plan.name} ${fmtUsd(plan.usd)}. At this pace, paying per token is cheaper.`, `${Math.round(-left / plan.usd * 100)}%`);
+  }
+  $('costs').innerHTML = cost + money;
 }
 
 function renderLineup() {
   $('lineup').innerHTML = FAMS.map(f => {
     const m = MODELS[f], a = access(`${f}:medium`, S.plan), p = m.price, l = m.longPrice;
+    const usd = v => '$' + (Number.isInteger(v) ? v : v.toFixed(2));
     const inPlan = S.plan.api ? 'Yes' : a === 'none' ? 'No' : a === 'credits' ? 'Usage credits' : f === 'fable' ? 'Up to 50% of week' : 'Yes';
     return `<div class="card mod" style="--c:${m.color}"><h3>${m.name}</h3><div class="sub">${m.released}</div><p>${m.best}</p>
-      <dl><dt>Input / output</dt><dd>$${p.in.toFixed(2)} / $${p.out.toFixed(2)}</dd>
-      ${l ? `<dt>Above 100K</dt><dd>$${l.in.toFixed(2)} / $${l.out.toFixed(2)}</dd>` : `<dt>Cache read</dt><dd>$${p.cr.toFixed(2)}</dd>`}
+      <dl><dt>Input / output</dt><dd>${usd(p.in)} / ${usd(p.out)}</dd>
+      ${l ? `<dt>Above 100K</dt><dd>${usd(l.in)} / ${usd(l.out)}</dd>` : `<dt>Cache read</dt><dd>${usd(p.cr)}</dd>`}
       <dt>Speed</dt><dd>${m.speed}</dd><dt>API default effort</dt><dd>${m.def}</dd><dt>In ${S.plan.name}</dt><dd>${inPlan}</dd></dl>
       <div class="note" style="margin-top:9px"><code>${m.id}</code></div></div>`;
   }).join('');
@@ -991,11 +1014,12 @@ function renderTable(inp, active) {
     return `<tr data-cfg="${c}" class="${c === active ? 'on' : ''}">
       <td><button class="pick mn" id="pick-${c.replace(':', '-')}" data-cfg="${c}" aria-pressed="${c === active}">${dot(c)}${label(c)}</button></td>
       <td class="num">${aa[0].toFixed(1)}</td><td class="num">${fc ? fc[0].toFixed(1) + '%' : '–'}</td><td class="num">${fmtUsd(aa[1])}</td><td class="num">${fmtTime(aa[2])}</td>
-      <td class="num">${fmtUsd(r.perReq)}</td><td class="num">${use}</td><td class="num">${ok ? Math.floor(r.safe).toLocaleString('en-US') : '–'}</td></tr>`;
+      <td class="num">${fmtUsd(r.perReq)}</td><td class="num">${use}</td><td class="num">${ok ? fmtRate(r.safe) : '–'}</td></tr>`;
   }).join('');
 }
 
 function renderChart(active) {
+  if (!$('plot').clientWidth) return;  // collapsed; the ResizeObserver draws it when opened
   const key = S.bench, info = BENCH_INFO[key], W = Math.max($('plot').clientWidth, 280), narrow = W < 560, H = narrow ? 320 : 380;
   const pad = { l: 34, r: 16, t: 26, b: 44 };
   const lx = Math.log10, x = v => pad.l + (lx(v) - lx(info.xMin)) / (lx(info.xMax) - lx(info.xMin)) * (W - pad.l - pad.r);
@@ -1021,8 +1045,8 @@ function renderChart(active) {
   }).join('');
   $('plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${info.y} against cost per task for each model and effort level. The table below lists the same values.">${s}</svg><div class="tt" id="tt" hidden></div>`;
   $('chart-src').innerHTML = info.src;
-  $('legend').innerHTML = `<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--muted)"/></svg>Best value: no other option scores as high for less</span>
-    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--muted)" stroke-width="2"/></svg>Beaten by another option</span><span>Each line runs from low to max effort</span>`;
+  $('legend').innerHTML = `<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--muted)"/></svg>Best value</span>
+    <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--muted)" stroke-width="2"/></svg>Another option scores as high for less</span><span>Lines run from low to max effort</span>`;
 
   const svg = $('plot').firstElementChild, tt = $('tt');
   const near = e => {
@@ -1047,7 +1071,7 @@ function renderSidebar(inp) {
   $('o-h').textContent = inp.h; $('o-d').textContent = inp.d; $('o-rph').textContent = inp.rph;
   $('o-ctx').textContent = fmtTok(inp.ctx); $('o-cache').textContent = Math.round(inp.cache * 100) + '%'; $('o-out').textContent = fmtTok(inp.out);
   const p = S.plan;
-  $('plan-note').textContent = p.note;
+  $('plan-note').textContent = p.note + (p.credits ? ` Includes ${fmtUsd(p.credits)} of API credits per month.` : '');
   $('budget-title').textContent = p.api ? 'Your budget' : 'Plan limits';
   $('c-ver').hidden = !p.verified; $('c-win').hidden = !!p.api || inp.win === Infinity; $('c-wk').hidden = !!p.api;
   const cap = fableCap(inp, p);
@@ -1118,7 +1142,7 @@ function toggleSidebar(open) {
 function saveView() { history.replaceState(null, '', `#plan=${S.plan.id}&task=${S.scn.id}`); }
 
 function init() {
-  $('scen').innerHTML = SCENARIOS.map(s => `<button data-scn="${s.id}" id="scn-${s.id}"><b>${s.name}</b><span>${s.hint}</span></button>`).join('');
+  $('scen').innerHTML = SCENARIOS.map(s => `<button data-scn="${s.id}" id="scn-${s.id}" title="${s.hint}">${s.name}</button>`).join('');
   $('plan').innerHTML = PLANS.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
   $('patterns').innerHTML = Object.values(PATTERNS).map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.use}</td><td>${p.skip}</td><td>${p.data}</td></tr>`).join('');
   $('older').innerHTML = OLDER.map(o => `<tr><td><strong>${o[0]}</strong></td><td>${o[1]}</td><td class="num">${o[2]}</td><td>${o[3]}</td><td>${o[4]}</td></tr>`).join('');

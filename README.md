@@ -8,6 +8,7 @@ Clausage is a planning tool for people who use Claude in the apps, in Claude Cod
 - **Should I combine models?** When a team of models pays off, when it doesn't, and what the split saves.
 - **How do I set it up?** Files to copy for Claude Code (`settings.json`, subagents) and Python code for the API.
 - **Will I hit my limits?** Your pace against the 5-hour window, the weekly limit or a monthly API budget.
+- **What does my plan save?** The same work at API prices per request, day, week and month, compared with your subscription.
 
 ![Preview of Clausage](preview.png)
 
@@ -28,10 +29,13 @@ Each model comes in five effort levels, so the tool compares 20 combinations. Pl
 
 ## What's inside
 
+The key figures come first. Everything else opens on demand.
+
 - **Scenarios:** everyday coding, complex features, architecture, code review, long autonomous runs, research, documents, UI and vision, high-volume jobs, live chat
 - **Orchestration:** a suggested team per scenario, plus a table of six patterns with Anthropic's measured results
-- **Limits and costs:** plan use, the same work at API prices, and the strongest option that leaves a 20% reserve
+- **Limits and costs:** always in view, with plan use, API cost per request, day, week and month, and what your plan saves
 - **Quality against cost:** an interactive chart with two benchmarks
+- **All options:** every model and effort level at your pace, in one table
 - **Upgrade table:** what changes when you come from an older model
 - **Shareable views:** the address keeps plan and scenario, for example [`#plan=pro&task=review`](https://h2nguyen.github.io/Clausage/www/#plan=pro&task=review)
 
@@ -69,7 +73,7 @@ Everything that ages is in the `DATA` block at the top of the script in [`www/in
 | `SCENARIOS`, `AGENTS`, `PATTERNS` | Recommendations, subagents, orchestration patterns |
 | `OLDER` | Upgrade table |
 
-A few texts in the HTML also name models and numbers: the three findings below the chart, the introduction to the model cards, and the footer.
+A few texts in the HTML also name models and numbers: the three findings below the chart, the "Models and prices" row, and the footer.
 
 ## Sources
 
