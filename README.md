@@ -39,7 +39,7 @@ Each model comes in five effort levels, so the tool compares 20 combinations. Pl
 
 **API cost per request** covers cached input, new input with the cache-write price, and output, multiplied by an effort factor. That factor is the model's measured cost per task at the chosen effort, relative to medium.
 
-**Plan use is an estimate.** Anthropic publishes plan sizes as multiples of Pro, not in tokens. The token budgets start from one real reading on the $200 plan (600M tokens per week) and follow the published multiples. Models are weighted by API price, which is an assumption. Compare the result with `/usage` in Claude Code and adjust the budgets in the settings.
+**Plan use is an estimate.** Anthropic publishes plan sizes as multiples of Pro, not in tokens. The token budgets start from one real reading on the $200 plan (600M tokens per week) and follow the published multiples. A usage plugin's estimate points to the same size: about 600M per week, 300M of it for Fable. Models are weighted by API price, which is an assumption. Compare the result with `/usage` in Claude Code and adjust the budgets in the settings.
 
 **Team savings** depend on an assumed split of requests between the roles.
 

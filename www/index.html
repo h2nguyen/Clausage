@@ -307,7 +307,7 @@ td.num{white-space:nowrap}
     <details>
       <summary>How the numbers are calculated</summary>
       <p><strong>API cost per request</strong> = (cached context × cache-read price + new context × cache-write price + output × output price) × effort factor. The effort factor is the model's measured cost per task at that effort, relative to medium (Artificial Analysis).</p>
-      <p><strong>Plan use.</strong> Anthropic publishes plan sizes only as multiples of Pro, not in tokens. The token budgets here start from one real reading on the $200 plan (600M tokens per week) and follow the published multiples. They count tokens as if Opus 5.6 used them at medium effort. Other models are weighted by API price, which is an assumption: Anthropic says only that Fable uses limits faster. Compare with <code>/usage</code> in Claude Code and adjust the budgets in the settings.</p>
+      <p><strong>Plan use.</strong> Anthropic publishes plan sizes only as multiples of Pro, not in tokens. The token budgets here start from one real reading on the $200 plan (600M tokens per week) and follow the published multiples. A usage plugin's estimate points to the same size: about 600M per week, 300M of it for Fable, which matches the published 50% share. They count tokens as if Opus 5.6 used them at medium effort. Other models are weighted by API price, which is an assumption: Anthropic says only that Fable uses limits faster. Compare with <code>/usage</code> in Claude Code and adjust the budgets in the settings.</p>
       <p><strong>Team savings</strong> use an assumed split of requests between roles.</p>
     </details>
     <details>
@@ -344,7 +344,7 @@ td.num{white-space:nowrap}
     <div class="sb-t" id="budget-title"></div>
     <div class="sb-c" id="c-ver"><label class="toggle"><input type="checkbox" id="i-ver" checked> Verified account, no 5-hour limit</label><p class="sb-h">You're verified if Settings &gt; Usage shows no "Current session" bar.</p></div>
     <div class="sb-c" id="c-win"><div class="sb-l"><label for="i-win">5-hour budget, million tokens</label></div><input type="number" id="i-win" min="0.1" step="0.5"></div>
-    <div class="sb-c" id="c-wk"><div class="sb-l"><label for="i-wk">Weekly budget, million tokens</label></div><input type="number" id="i-wk" min="1" step="5"><p class="sb-h">Estimates in Opus-equivalent tokens. Anthropic doesn't publish token limits.</p></div>
+    <div class="sb-c" id="c-wk"><div class="sb-l"><label for="i-wk">Weekly budget, million tokens</label></div><input type="number" id="i-wk" min="1" step="5"><p class="sb-h" id="fable-cap"></p><p class="sb-h">Estimates in Opus-equivalent tokens. Anthropic doesn't publish token limits.</p></div>
     <div class="sb-c" id="c-bud"><div class="sb-l"><label for="i-bud">Monthly budget in $</label></div><input type="number" id="i-bud" min="1" step="10"></div>
     <div class="sb-c" id="c-batch"><label class="toggle"><input type="checkbox" id="i-batch"> Batch API, 50% off</label><p class="sb-h">Results within 24 hours.</p></div>
   </div>
@@ -413,7 +413,8 @@ const BENCH_INFO = {
 // Plan sizes. Published: Max = 5x Pro (5-hour and weekly), Ultra = 10x Pro weekly,
 // Team Standard = 1.25x and Premium = 6.25x Pro per 5-hour session.
 // Token budgets in millions are ESTIMATES: anchored to a real reading on the $200 plan
-// (600M weekly, 40M per 5 hours) and scaled by those multiples.
+// (600M weekly, 40M per 5 hours) and scaled by those multiples. A usage plugin's estimate
+// points to the same size: about 600M weekly, 300M of it for Fable.
 // fable: share of the weekly budget, or 'credits' (billed separately), or false.
 const PLANS = [
   { id:'free',  name:'Free',          label:'Free, $0',               usd:0,   win:1,    wk:10,  fable:false,     opus:false, credits:0,
@@ -633,6 +634,9 @@ function requestDraw(cfg, inp) {
   return (inp.ctx + inp.out) * requestCost(cfg, x) / requestCost('opus:medium', x);
 }
 
+// Weekly tokens Fable may use, or 0 if the plan has no such share.
+function fableCap(inp, plan) { return !plan.api && typeof plan.fable === 'number' ? inp.wk * plan.fable : 0; }
+
 function access(cfg, plan) {
   const { fam } = parse(cfg);
   if (fam === 'opus' && !plan.opus) return 'none';
@@ -651,16 +655,16 @@ function check(cfg, inp, plan) {
     r.safe = inp.rph * SAFETY / r.use;
   } else {
     const draw = requestDraw(cfg, inp);
-    const share = parse(cfg).fam === 'fable' && typeof plan.fable === 'number' ? plan.fable : 1;
+    const capped = parse(cfg).fam === 'fable' && fableCap(inp, plan) > 0;
     r.hoursInWindow = Math.min(5, inp.h);
     r.weekTok = draw * inp.rph * inp.h * inp.d;
-    r.weekCap = inp.wk * share;
+    r.weekCap = capped ? fableCap(inp, plan) : inp.wk;
     r.week = r.weekTok / r.weekCap;
     r.winTok = draw * inp.rph * r.hoursInWindow;
     r.win = r.winTok / inp.win;
     r.fillHours = inp.win / (draw * inp.rph);
     r.use = Math.max(r.win, r.week);
-    r.limit = r.win > r.week ? '5-hour limit' : share < 1 ? 'weekly Fable limit' : 'weekly limit';
+    r.limit = r.win > r.week ? '5-hour limit' : capped ? 'weekly Fable limit' : 'weekly limit';
     r.safe = inp.rph * SAFETY / r.use;
   }
   r.ok = r.access === 'ok' && r.use <= 1;
@@ -942,8 +946,9 @@ function renderLimits(inp, active, res) {
     const win = inp.win === Infinity
       ? '<div class="card lbox"><div class="lbox-h"><span>5-hour window</span><span class="pill pg">✓ No limit</span></div><div class="lbox-d">Verified Ultra accounts have no 5-hour limit. Only the weekly limit counts.</div></div>'
       : gauge('5-hour window', res.win, `${fmtTok(res.winTok)} of about ${fmtTok(inp.win)} tokens. ${res.win > 1 ? `Full after about <strong>${fmtHours(res.fillHours)}</strong>.` : res.win > SAFETY ? 'Just enough at this pace.' : 'It won\'t run out at this pace.'}`);
+    const cap = fableCap(inp, plan);
     const days = res.week > 1 ? `Used up after about <strong>${(inp.d / res.week).toFixed(1)} working days</strong>.` : res.week > SAFETY ? 'Just enough for the week.' : 'It lasts the whole week.';
-    $('gauges').innerHTML = win + gauge(res.weekCap < inp.wk ? 'Weekly Fable limit' : 'Weekly limit', res.week, `${fmtTok(res.weekTok)} of about ${fmtTok(res.weekCap)} tokens. ${days}`);
+    $('gauges').innerHTML = win + gauge(res.weekCap < inp.wk ? 'Weekly Fable limit' : 'Weekly limit', res.week, `${fmtTok(res.weekTok)} of about ${fmtTok(res.weekCap)} tokens. ${days}${cap && res.weekCap === inp.wk ? ` Fable can use up to ${fmtTok(cap)} of it.` : ''}`);
   }
 
   const best = bestValue('aa').filter(c => check(c, inp, plan).use <= SAFETY && access(c, plan) === 'ok').sort((a, b) => bench('aa', b)[0] - bench('aa', a)[0])[0];
@@ -1045,6 +1050,9 @@ function renderSidebar(inp) {
   $('plan-note').textContent = p.note;
   $('budget-title').textContent = p.api ? 'Your budget' : 'Plan limits';
   $('c-ver').hidden = !p.verified; $('c-win').hidden = !!p.api || inp.win === Infinity; $('c-wk').hidden = !!p.api;
+  const cap = fableCap(inp, p);
+  $('fable-cap').hidden = !cap;
+  if (cap) $('fable-cap').innerHTML = `Fable: up to <strong>${fmtTok(cap)}</strong> of this.`;
   $('c-bud').hidden = !p.api; $('c-batch').hidden = !p.api;
 }
 
