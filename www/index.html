@@ -1127,7 +1127,6 @@ function setScenario(id) {
   S.scn = SCENARIOS.find(s => s.id === id);
   S.override = null; S.tab = null;
   if (S.plan.api && S.scn.load !== before) setPace();
-  saveView();
   render();
 }
 
@@ -1140,6 +1139,21 @@ function toggleSidebar(open) {
 // The address keeps plan and scenario, so a view can be reloaded or shared.
 // The part after # never leaves the browser.
 function saveView() { history.replaceState(null, '', `#plan=${S.plan.id}&task=${S.scn.id}`); }
+
+function readView() {
+  const view = new URLSearchParams(location.hash.slice(1));
+  return {
+    plan: PLANS.some(p => p.id === view.get('plan')) ? view.get('plan') : DEFAULT_PLAN,
+    task: SCENARIOS.some(s => s.id === view.get('task')) ? view.get('task') : SCENARIOS[0].id,
+  };
+}
+
+// A link opened in this tab, or Back. Settings stay as they are unless the plan changes.
+function followLink() {
+  const { plan, task } = readView();
+  if (task !== S.scn.id) setScenario(task);
+  if (plan !== S.plan.id) setPlan(plan);
+}
 
 function init() {
   $('scen').innerHTML = SCENARIOS.map(s => `<button data-scn="${s.id}" id="scn-${s.id}" title="${s.hint}">${s.name}</button>`).join('');
@@ -1160,7 +1174,7 @@ function init() {
     const t = e.target.closest('[data-scn],[data-tab],[data-copy],[data-cfg]');
     if (!t) return;
     const d = t.dataset;
-    if (d.scn) setScenario(d.scn);
+    if (d.scn) { setScenario(d.scn); saveView(); }
     else if (d.tab) { S.tab = d.tab; render(); }
     else if (d.copy) copy(t, S.files[+d.copy].text);
     else choose(d.cfg);
@@ -1182,9 +1196,10 @@ function init() {
 
   toggleSidebar(innerWidth > 900);
   requestAnimationFrame(() => document.body.classList.add('ready'));
-  const view = new URLSearchParams(location.hash.slice(1));
-  S.scn = SCENARIOS.find(s => s.id === view.get('task')) || S.scn;
-  setPlan(PLANS.some(p => p.id === view.get('plan')) ? view.get('plan') : DEFAULT_PLAN);
+  addEventListener('hashchange', followLink);
+  const { plan, task } = readView();
+  S.scn = SCENARIOS.find(s => s.id === task);
+  setPlan(plan);
 }
 
 async function copy(btn, text) {
