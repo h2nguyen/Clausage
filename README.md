@@ -1,79 +1,92 @@
 # Clausage
 
-**Optimize your AI tool usage — plan, model & budget — never hit rate limits again.**
+**Pick the right Claude model for the job, within your plan or budget.**
 
-Clausage is a client-side planning tool that helps you find the optimal combination of subscription plan, model, and budget for your Claude (Anthropic) usage. It answers the questions every Claude user eventually asks:
+Clausage is a planning tool for people who use Claude in the apps, in Claude Code or through the API. Choose what you're working on, and it answers:
 
-- **Will I hit rate limits?** — See exactly when your 5-hour window or weekly cap runs out at your actual pace.
-- **Which model fits my workload?** — Get a recommendation for the highest-quality model your plan can sustain.
-- **Am I getting value for money?** — Compare your subscription cost against API pay-as-you-go pricing.
-- **Can I be smarter about it?** — Explore a multi-model agent team strategy that maximizes quality within your token budget.
+- **Which model and effort level should I start with?** Ten scenarios, each with a recommendation, the reason, and when to step up or down.
+- **Should I combine models?** When a team of models pays off, when it doesn't, and what the split saves.
+- **How do I set it up?** Files to copy for Claude Code (`settings.json`, subagents) and Python code for the API.
+- **Will I hit my limits?** Your pace against the 5-hour window, the weekly limit or a monthly API budget.
 
-![The preview of Clausage](preview.png)
+![Preview of Clausage](preview.png)
 
-Click here to access the [Clausage website tool](https://h2nguyen.github.io/Clausage/www/).
+**[Open Clausage](https://h2nguyen.github.io/Clausage/www/)**
 
-## Features
+## Models covered
 
-- **5 plan profiles** — Free, Pro, Max 5x, Max 20x, and API pay-as-you-go, each with realistic defaults
-- **8 model × effort combinations** — Opus, Sonnet, and Haiku at different effort levels with estimated token costs
-- **Live gauges** — Token usage (subscription) or cost burn rate (API) updating in real time as you adjust sliders
-- **Cost comparison** — Monthly API equivalent cost vs. subscription price with savings percentage
-- **Single-model recommendation** — Auto-picks the highest quality model that fits, with reality check at your pace
-- **Multi-model strategy** — Agent team optimizer that assigns different models to different roles (executor, planning, review, utility)
-- **Per-model breakdown table** — All 8 models compared side-by-side with safe rates, bottlenecks, and window fill times
-- **Responsive sidebar** — Push layout with toggle, works on desktop and mobile
-- **Zero dependencies** — Single HTML file, no build step, no server, no data collection
+Data checked on December 22, 2026.
 
-## How It Works
+| Model | Best for | Input / output per million tokens |
+|---|---|---|
+| Fable 5.2 | The hardest reasoning and sessions that run for hours, when Opus falls short | $8 / $40 |
+| Opus 5.6 | Default starting point: complex coding, refactors, long analysis, vision | $4 / $20 |
+| Sonnet 5.6 | Well-scoped work: bug fixes, data analysis, documents | $2 / $10 |
+| Haiku 5.5 | High-volume work with short prompts, subagents | $0.10 / $0.50 up to 100K prompt tokens, then $0.50 / $2.50 |
 
-All calculations run entirely in your browser. You configure:
+Each model comes in five effort levels, so the tool compares 20 combinations. Plans: Free, Pro, Max, Ultra, Team Standard, Team Premium and API.
 
-| Parameter             | What it controls                                               |
-|-----------------------|----------------------------------------------------------------|
-| **Plan**              | Token budget (5-hour window + weekly cap) or API budget        |
-| **Hours / Day**       | How many hours you actively use Claude per day                 |
-| **Days / Week**       | How many days per week                                         |
-| **Reqs / Hour**       | Your actual request pace — the key reality-check input         |
-| **Context / Request** | Extra input tokens from conversation history, files, and tools |
+## What's inside
 
-The planner then calculates safe request rates per model at an 80% safety margin and shows whether your pace fits within the plan's limits.
+- **Scenarios:** everyday coding, complex features, architecture, code review, long autonomous runs, research, documents, UI and vision, high-volume jobs, live chat
+- **Orchestration:** a suggested team per scenario, plus a table of six patterns with Anthropic's measured results
+- **Limits and costs:** plan use, the same work at API prices, and the strongest option that leaves a 20% reserve
+- **Quality against cost:** an interactive chart with two benchmarks
+- **Upgrade table:** what changes when you come from an older model
+- **Shareable views:** the address keeps plan and scenario, for example [`#plan=pro&task=review`](https://h2nguyen.github.io/Clausage/www/#plan=pro&task=review)
 
-## Important Disclaimer
+## How the numbers are calculated
 
-This tool is for **informational and planning purposes only**. All calculations are based on heuristic estimates and publicly available information. Anthropic does not publish exact token quotas for subscription plans. Actual usage may differ significantly depending on task complexity, conversation length, model behavior, and prompt caching. **No guarantee is made regarding the accuracy, completeness, or reliability of the results.** This tool is not affiliated with, endorsed by, or officially supported by Anthropic.
+**API cost per request** covers cached input, new input with the cache-write price, and output, multiplied by an effort factor. That factor is the model's measured cost per task at the chosen effort, relative to medium.
 
-## Tech Stack
+**Plan use is an estimate.** Anthropic publishes plan sizes as multiples of Pro, not in tokens. The token budgets start from one real reading on the $200 plan (600M tokens per week) and follow the published multiples. Models are weighted by API price, which is an assumption. Compare the result with `/usage` in Claude Code and adjust the budgets in the settings.
 
-- Single-file HTML/CSS/JS — no frameworks, no build tools
-- [DM Sans](https://fonts.google.com/specimen/DM+Sans) via Google Fonts
-- Responsive design with CSS `clamp()` for adaptive font scaling
-- Deployable to GitHub Pages, Netlify, or any static hosting
+**Team savings** depend on an assumed split of requests between the roles.
 
-## Usage
+## Run it locally
 
-Open `clausage.html` in any modern browser — or visit the hosted version:
-
-👉 **[Live Demo](https://h2nguyen.github.io/Clausage/www/index.html)**
-
-## Local Development
-
-No setup required. Just open the file:
+There is nothing to build or install. Open the file in a browser:
 
 ```bash
-# Clone the repo
 git clone https://github.com/h2nguyen/Clausage.git
-cd clausage
- 
-# Open in browser
-open clausage.html
+cd Clausage
+open www/index.html
 ```
 
-## Data Sources
+`open` is for macOS. On Linux use `xdg-open`, on Windows `start`.
 
-- **API pricing**: [platform.claude.com](https://platform.claude.com/docs/en/about-claude/pricing)
-- **Plan details**: [claude.ai/pricing](https://claude.ai/pricing), [support.claude.com](https://support.claude.com)
-- **Model benchmarks**: Anthropic documentation, Artificial Analysis, community tools
+## Update the data
+
+Everything that ages is in the `DATA` block at the top of the script in [`www/index.html`](www/index.html):
+
+| Constant | Content |
+|---|---|
+| `VERIFIED` | Date of the last check. After 60 days the page shows a notice. |
+| `PROMO` | Temporary notice with an end date |
+| `MODELS` | Names, IDs, prices, release dates |
+| `BENCH`, `BENCH_INFO` | Benchmark scores and costs per effort level, chart axes |
+| `PLANS` | Prices, estimated token budgets, defaults |
+| `SCENARIOS`, `AGENTS`, `PATTERNS` | Recommendations, subagents, orchestration patterns |
+| `OLDER` | Upgrade table |
+
+A few texts in the HTML also name models and numbers: the three findings below the chart, the introduction to the model cards, and the footer.
+
+## Sources
+
+- [Models overview](https://platform.claude.com/docs/en/models/overview), [choosing a model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+- [API pricing](https://platform.claude.com/docs/en/about-claude/pricing), [plans](https://claude.com/pricing) and [the Ultra plan](https://claude.com/changelog/ultra-plan)
+- [Optimizing for cost and intelligence](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence) for the orchestration measurements
+- [Opus 5.6 and Sonnet 5.6 launch post](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) for FrontierCode 2.0
+- [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) for the Intelligence Index
+- Claude Code docs: [model configuration](https://code.claude.com/docs/en/model-config) and [subagents](https://code.claude.com/docs/en/sub-agents)
+
+## Privacy
+
+All calculations run in your browser. The page has no analytics, no tracking and no cookies. Fonts load from Google Fonts.
+
+## Disclaimer
+
+This tool is for information and planning only. Limits, budgets and cost projections are estimates and can differ from your actual usage. No guarantee is made for accuracy or completeness. Clausage is not affiliated with, endorsed by or supported by Anthropic.
 
 ## License
 
@@ -81,4 +94,4 @@ MIT
 
 ## Author
 
-**Viet Hai Nguyen** — [me@viethainguyen.de](mailto:me@viethainguyen.de)
+**Viet Hai Nguyen**, [me@viethainguyen.de](mailto:me@viethainguyen.de)
